@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:core_jung/core_jung.dart' show appPageTransitions;
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:tiaw_jung/src/theme/app_colors.dart';
@@ -20,6 +21,8 @@ abstract class AppTheme {
     );
 
     return ThemeData(
+      // Slide in from the right, back out to the right — on every platform.
+      pageTransitionsTheme: appPageTransitions,
       brightness: brightness,
       scaffoldBackgroundColor: colors.scaffold,
       canvasColor: colors.surface,

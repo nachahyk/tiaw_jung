@@ -15,6 +15,9 @@ class AppRoutes {
   static const String stopNewPath = '/tiaw-jung/trips/:id/stops/new';
   static String stopNew(String tripId) => '/tiaw-jung/trips/$tripId/stops/new';
 
+  static const String provincePlannerPath = '/tiaw-jung/trips/:id/plan-map';
+  static String provincePlanner(String tripId) => '/tiaw-jung/trips/$tripId/plan-map';
+
   static const String stopEditPath = '/tiaw-jung/trips/:id/stops/:stopId/edit';
   static String stopEdit(String tripId, String stopId) => '/tiaw-jung/trips/$tripId/stops/$stopId/edit';
 }

@@ -53,6 +53,8 @@ class _TripDetailPageState extends State<TripDetailPage> {
                   if (trip != null)
                     Text(l10n.tripDetailJoinCode(trip.joinCode), style: TextStyle(fontSize: 12.5, color: colors.textMuted)),
                   const SizedBox(height: 16),
+                  _PlanOnMapCard(onTap: () => context.push(AppRoutes.provincePlanner(widget.tripId))),
+                  const SizedBox(height: 20),
                   if (itineraryState.stopsByDay.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 40),
@@ -139,10 +141,17 @@ class _TripDetailPageState extends State<TripDetailPage> {
       ),
     );
     if (confirmed != true || !sheetContext.mounted) return;
+    final router = GoRouter.of(sheetContext);
     await sheetContext.read<TripDetailCubit>().leaveTrip();
     if (!sheetContext.mounted) return;
     Navigator.of(sheetContext).pop();
-    sheetContext.go(AppRoutes.trips);
+    // Back to the list this trip was opened from (slides out to the right);
+    // straight to the list if it was opened directly, e.g. from a link.
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(AppRoutes.trips);
+    }
   }
 }
 
@@ -215,6 +224,54 @@ class _StopRow extends StatelessWidget {
         style: TextStyle(fontSize: 11.5, color: colors.textMuted),
       ),
       trailing: Icon(Icons.chevron_right, color: colors.inactive),
+    );
+  }
+}
+
+/// Entry to the province map planner — the whole row navigates, so it's a
+/// flat Material + InkWell (no card shadow), like the other tappable rows.
+class _PlanOnMapCard extends StatelessWidget {
+  const _PlanOnMapCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    return Material(
+      color: colors.primaryTint,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: colors.primary, borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.map_outlined, color: colors.textOnPrimary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.tripDetailPlanOnMapTitle,
+                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: colors.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text(l10n.tripDetailPlanOnMapSubtitle, style: TextStyle(fontSize: 12, color: colors.textMuted)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: colors.primary),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

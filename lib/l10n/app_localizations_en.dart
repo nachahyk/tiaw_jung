@@ -202,4 +202,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOut => 'Sign out';
+
+  @override
+  String get profilePreferences => 'Preferences';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileTheme => 'Theme';
+
+  @override
+  String get themeModeSystem => 'Match device';
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get profileChangePasswordButton => 'Change Password';
+
+  @override
+  String get profileChangePasswordTitle => 'Change password';
+
+  @override
+  String get profileCurrentPasswordLabel => 'Current Password';
+
+  @override
+  String get profileNewPasswordLabel => 'New Password';
+
+  @override
+  String get profileConfirmPasswordLabel => 'Confirm New Password';
+
+  @override
+  String get profilePasswordTooShort => 'Use at least 6 characters';
+
+  @override
+  String get profilePasswordsDoNotMatch => 'Passwords don\'t match';
+
+  @override
+  String get profilePasswordMustDiffer =>
+      'Choose a password different from your current one';
+
+  @override
+  String get profileWrongCurrentPassword => 'Current password is incorrect';
+
+  @override
+  String get profilePasswordChanged => 'Your password has been changed.';
+
+  @override
+  String get tripDetailPlanOnMapTitle => 'Plan on the map';
+
+  @override
+  String get tripDetailPlanOnMapSubtitle =>
+      'Pick a region, then tap provinces to add them';
+
+  @override
+  String get provincePlannerTitle => 'Plan on the map';
+
+  @override
+  String get provincePlannerMapLabel => 'Map of Thailand\'s provinces';
+
+  @override
+  String get provincePlannerStepRegion => 'Choose a region';
+
+  @override
+  String provincePlannerStepProvince(String region) {
+    return 'Choose a province · $region';
+  }
+
+  @override
+  String get provincePlannerAllRegions => 'All regions';
+
+  @override
+  String get provincePlannerRegionHint => 'Tap a region on the map or below';
+
+  @override
+  String provincePlannerProvinceCount(int count) {
+    return '$count provinces';
+  }
+
+  @override
+  String get provincePlannerTapHint =>
+      'Tap a province on the map or in the list';
+
+  @override
+  String get provincePlannerAddButton => 'Add';
+
+  @override
+  String get provincePlannerInTrip => 'In your trip';
+
+  @override
+  String provincePlannerPickDay(String province) {
+    return 'Which day for $province?';
+  }
+
+  @override
+  String provincePlannerAdded(String province, String date) {
+    return 'Added $province on $date';
+  }
+
+  @override
+  String get regionNorth => 'North';
+
+  @override
+  String get regionNortheast => 'Northeast';
+
+  @override
+  String get regionCentral => 'Central';
+
+  @override
+  String get regionEast => 'East';
+
+  @override
+  String get regionWest => 'West';
+
+  @override
+  String get regionSouth => 'South';
 }

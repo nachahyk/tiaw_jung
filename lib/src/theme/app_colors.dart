@@ -21,6 +21,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.oliveTint,
     required this.oliveInk,
     required this.terracotta,
+    required this.teal,
+    required this.clay,
     required this.scaffold,
     required this.surface,
     required this.card,
@@ -42,6 +44,15 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color oliveTint;
   final Color oliveInk;
   final Color terracotta;
+
+  /// Sea-glass teal — a sixth hue for six-way sets (the South region on the
+  /// province map), kept apart from [primary]'s harbor blue so the two never
+  /// read as one color.
+  final Color teal;
+
+  /// Baked-clay brown — the other six-way spot hue (the West region on the
+  /// province map), between [mustard] and [terracotta] without matching either.
+  final Color clay;
   final Color scaffold;
   final Color surface;
   final Color card;
@@ -63,6 +74,8 @@ class AppColors extends ThemeExtension<AppColors> {
     oliveTint: Color(0xFFE1E9D4),
     oliveInk: Color(0xFF4E5A2C),
     terracotta: Color(0xFFC1440E),
+    teal: Color(0xFF3F8F87),
+    clay: Color(0xFFA0683F),
     scaffold: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFDFBF7),
@@ -85,6 +98,8 @@ class AppColors extends ThemeExtension<AppColors> {
     oliveTint: Color(0xFF202B16),
     oliveInk: Color(0xFFC3D19A),
     terracotta: Color(0xFFE06B3C),
+    teal: Color(0xFF63B7AC),
+    clay: Color(0xFFC9925F),
     scaffold: Color(0xFF0F1A20),
     surface: Color(0xFF16242B),
     card: Color(0xFF1E2F37),
@@ -113,6 +128,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? oliveTint,
     Color? oliveInk,
     Color? terracotta,
+    Color? teal,
+    Color? clay,
     Color? scaffold,
     Color? surface,
     Color? card,
@@ -134,6 +151,8 @@ class AppColors extends ThemeExtension<AppColors> {
       oliveTint: oliveTint ?? this.oliveTint,
       oliveInk: oliveInk ?? this.oliveInk,
       terracotta: terracotta ?? this.terracotta,
+      teal: teal ?? this.teal,
+      clay: clay ?? this.clay,
       scaffold: scaffold ?? this.scaffold,
       surface: surface ?? this.surface,
       card: card ?? this.card,
@@ -160,6 +179,8 @@ class AppColors extends ThemeExtension<AppColors> {
       oliveTint: Color.lerp(oliveTint, other.oliveTint, t)!,
       oliveInk: Color.lerp(oliveInk, other.oliveInk, t)!,
       terracotta: Color.lerp(terracotta, other.terracotta, t)!,
+      teal: Color.lerp(teal, other.teal, t)!,
+      clay: Color.lerp(clay, other.clay, t)!,
       scaffold: Color.lerp(scaffold, other.scaffold, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       card: Color.lerp(card, other.card, t)!,

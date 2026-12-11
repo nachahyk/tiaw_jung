@@ -6,6 +6,7 @@ import 'package:core_infra/core_infra.dart';
 import 'package:jung_studio_auth/jung_studio_auth.dart';
 
 import 'core/widgets/tj_theme.dart';
+import 'features/explore/presentation/pages/province_planner_page.dart';
 import 'features/itinerary/domain/repositories/itinerary_repository.dart';
 import 'features/itinerary/presentation/controllers/itinerary_cubit.dart';
 import 'features/itinerary/presentation/pages/stop_form_page.dart';
@@ -118,6 +119,11 @@ class TiawJungModule implements AppModule {
               path: AppRoutes.stopNewPath,
               redirect: _requireSignedIn,
               builder: (context, state) => StopFormPage(tripId: state.pathParameters['id']!),
+            ),
+            GoRoute(
+              path: AppRoutes.provincePlannerPath,
+              redirect: _requireSignedIn,
+              builder: (context, state) => ProvincePlannerPage(tripId: state.pathParameters['id']!),
             ),
             GoRoute(
               path: AppRoutes.stopEditPath,

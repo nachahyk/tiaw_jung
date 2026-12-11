@@ -201,4 +201,122 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get profileSignOut => 'ออกจากระบบ';
+
+  @override
+  String get profilePreferences => 'การตั้งค่า';
+
+  @override
+  String get profileLanguage => 'ภาษา';
+
+  @override
+  String get profileTheme => 'ธีม';
+
+  @override
+  String get themeModeSystem => 'ตามอุปกรณ์';
+
+  @override
+  String get themeModeLight => 'สว่าง';
+
+  @override
+  String get themeModeDark => 'มืด';
+
+  @override
+  String get profileChangePasswordButton => 'เปลี่ยนรหัสผ่าน';
+
+  @override
+  String get profileChangePasswordTitle => 'เปลี่ยนรหัสผ่าน';
+
+  @override
+  String get profileCurrentPasswordLabel => 'รหัสผ่านปัจจุบัน';
+
+  @override
+  String get profileNewPasswordLabel => 'รหัสผ่านใหม่';
+
+  @override
+  String get profileConfirmPasswordLabel => 'ยืนยันรหัสผ่านใหม่';
+
+  @override
+  String get profilePasswordTooShort => 'ใช้อย่างน้อย 6 ตัวอักษร';
+
+  @override
+  String get profilePasswordsDoNotMatch => 'รหัสผ่านไม่ตรงกัน';
+
+  @override
+  String get profilePasswordMustDiffer =>
+      'กรุณาเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
+
+  @override
+  String get profileWrongCurrentPassword => 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
+
+  @override
+  String get profilePasswordChanged => 'เปลี่ยนรหัสผ่านเรียบร้อยแล้ว';
+
+  @override
+  String get tripDetailPlanOnMapTitle => 'วางแผนบนแผนที่';
+
+  @override
+  String get tripDetailPlanOnMapSubtitle =>
+      'เลือกภาค แล้วแตะจังหวัดเพื่อเพิ่มลงทริป';
+
+  @override
+  String get provincePlannerTitle => 'วางแผนบนแผนที่';
+
+  @override
+  String get provincePlannerMapLabel => 'แผนที่จังหวัดของประเทศไทย';
+
+  @override
+  String get provincePlannerStepRegion => 'เลือกภาค';
+
+  @override
+  String provincePlannerStepProvince(String region) {
+    return 'เลือกจังหวัด · $region';
+  }
+
+  @override
+  String get provincePlannerAllRegions => 'ทุกภาค';
+
+  @override
+  String get provincePlannerRegionHint => 'แตะภาคบนแผนที่หรือด้านล่าง';
+
+  @override
+  String provincePlannerProvinceCount(int count) {
+    return '$count จังหวัด';
+  }
+
+  @override
+  String get provincePlannerTapHint => 'แตะจังหวัดบนแผนที่หรือในรายการ';
+
+  @override
+  String get provincePlannerAddButton => 'เพิ่ม';
+
+  @override
+  String get provincePlannerInTrip => 'อยู่ในทริปแล้ว';
+
+  @override
+  String provincePlannerPickDay(String province) {
+    return 'ไป$provinceวันไหน?';
+  }
+
+  @override
+  String provincePlannerAdded(String province, String date) {
+    return 'เพิ่ม$province วันที่ $date แล้ว';
+  }
+
+  @override
+  String get regionNorth => 'ภาคเหนือ';
+
+  @override
+  String get regionNortheast => 'ภาคอีสาน';
+
+  @override
+  String get regionCentral => 'ภาคกลาง';
+
+  @override
+  String get regionEast => 'ภาคตะวันออก';
+
+  @override
+  String get regionWest => 'ภาคตะวันตก';
+
+  @override
+  String get regionSouth => 'ภาคใต้';
 }

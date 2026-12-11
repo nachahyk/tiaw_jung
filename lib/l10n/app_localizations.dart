@@ -475,6 +475,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get profileSignOut;
+
+  /// No description provided for @profilePreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profilePreferences;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get profileTheme;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Match device'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @profileChangePasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get profileChangePasswordButton;
+
+  /// No description provided for @profileChangePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get profileChangePasswordTitle;
+
+  /// No description provided for @profileCurrentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get profileCurrentPasswordLabel;
+
+  /// No description provided for @profileNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get profileNewPasswordLabel;
+
+  /// No description provided for @profileConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get profileConfirmPasswordLabel;
+
+  /// No description provided for @profilePasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters'**
+  String get profilePasswordTooShort;
+
+  /// No description provided for @profilePasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
+  String get profilePasswordsDoNotMatch;
+
+  /// No description provided for @profilePasswordMustDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password different from your current one'**
+  String get profilePasswordMustDiffer;
+
+  /// No description provided for @profileWrongCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect'**
+  String get profileWrongCurrentPassword;
+
+  /// No description provided for @profilePasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has been changed.'**
+  String get profilePasswordChanged;
+
+  /// No description provided for @tripDetailPlanOnMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan on the map'**
+  String get tripDetailPlanOnMapTitle;
+
+  /// No description provided for @tripDetailPlanOnMapSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a region, then tap provinces to add them'**
+  String get tripDetailPlanOnMapSubtitle;
+
+  /// No description provided for @provincePlannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan on the map'**
+  String get provincePlannerTitle;
+
+  /// No description provided for @provincePlannerMapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of Thailand\'s provinces'**
+  String get provincePlannerMapLabel;
+
+  /// No description provided for @provincePlannerStepRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a region'**
+  String get provincePlannerStepRegion;
+
+  /// No description provided for @provincePlannerStepProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a province · {region}'**
+  String provincePlannerStepProvince(String region);
+
+  /// No description provided for @provincePlannerAllRegions.
+  ///
+  /// In en, this message translates to:
+  /// **'All regions'**
+  String get provincePlannerAllRegions;
+
+  /// No description provided for @provincePlannerRegionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a region on the map or below'**
+  String get provincePlannerRegionHint;
+
+  /// No description provided for @provincePlannerProvinceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} provinces'**
+  String provincePlannerProvinceCount(int count);
+
+  /// No description provided for @provincePlannerTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a province on the map or in the list'**
+  String get provincePlannerTapHint;
+
+  /// No description provided for @provincePlannerAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get provincePlannerAddButton;
+
+  /// No description provided for @provincePlannerInTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'In your trip'**
+  String get provincePlannerInTrip;
+
+  /// No description provided for @provincePlannerPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Which day for {province}?'**
+  String provincePlannerPickDay(String province);
+
+  /// No description provided for @provincePlannerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {province} on {date}'**
+  String provincePlannerAdded(String province, String date);
+
+  /// No description provided for @regionNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'North'**
+  String get regionNorth;
+
+  /// No description provided for @regionNortheast.
+  ///
+  /// In en, this message translates to:
+  /// **'Northeast'**
+  String get regionNortheast;
+
+  /// No description provided for @regionCentral.
+  ///
+  /// In en, this message translates to:
+  /// **'Central'**
+  String get regionCentral;
+
+  /// No description provided for @regionEast.
+  ///
+  /// In en, this message translates to:
+  /// **'East'**
+  String get regionEast;
+
+  /// No description provided for @regionWest.
+  ///
+  /// In en, this message translates to:
+  /// **'West'**
+  String get regionWest;
+
+  /// No description provided for @regionSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'South'**
+  String get regionSouth;
 }
 
 class _AppLocalizationsDelegate

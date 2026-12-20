@@ -62,8 +62,7 @@ import 'app_localizations_th.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,19 +82,15 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('th'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('th')];
 
   /// No description provided for @commonCancel.
   ///
@@ -167,13 +161,13 @@ abstract class AppLocalizations {
   /// No description provided for @createTripTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create Trip'**
+  /// **'New trip'**
   String get createTripTitle;
 
   /// No description provided for @createTripNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Trip Name'**
+  /// **'Trip name'**
   String get createTripNameLabel;
 
   /// No description provided for @createTripNameRequired.
@@ -191,19 +185,19 @@ abstract class AppLocalizations {
   /// No description provided for @createTripStartDateLabel.
   ///
   /// In en, this message translates to:
-  /// **'Start Date'**
+  /// **'Start'**
   String get createTripStartDateLabel;
 
   /// No description provided for @createTripEndDateLabel.
   ///
   /// In en, this message translates to:
-  /// **'End Date'**
+  /// **'End'**
   String get createTripEndDateLabel;
 
   /// No description provided for @createTripSubmitButton.
   ///
   /// In en, this message translates to:
-  /// **'Create Trip'**
+  /// **'Create trip & pick regions'**
   String get createTripSubmitButton;
 
   /// No description provided for @joinTripTitle.
@@ -578,12 +572,6 @@ abstract class AppLocalizations {
   /// **'Plan on the map'**
   String get tripDetailPlanOnMapTitle;
 
-  /// No description provided for @tripDetailPlanOnMapSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a region, then tap provinces to add them'**
-  String get tripDetailPlanOnMapSubtitle;
-
   /// No description provided for @provincePlannerTitle.
   ///
   /// In en, this message translates to:
@@ -605,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @provincePlannerStepProvince.
   ///
   /// In en, this message translates to:
-  /// **'Choose a province · {region}'**
+  /// **'Pick provinces · {region}'**
   String provincePlannerStepProvince(String region);
 
   /// No description provided for @provincePlannerAllRegions.
@@ -613,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All regions'**
   String get provincePlannerAllRegions;
-
-  /// No description provided for @provincePlannerRegionHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap a region on the map or below'**
-  String get provincePlannerRegionHint;
 
   /// No description provided for @provincePlannerProvinceCount.
   ///
@@ -653,8 +635,8 @@ abstract class AppLocalizations {
   /// No description provided for @provincePlannerAdded.
   ///
   /// In en, this message translates to:
-  /// **'Added {province} on {date}'**
-  String provincePlannerAdded(String province, String date);
+  /// **'Added {province} on Day {day}'**
+  String provincePlannerAdded(String province, int day);
 
   /// No description provided for @regionNorth.
   ///
@@ -691,10 +673,333 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'South'**
   String get regionSouth;
+
+  /// No description provided for @createTripNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow north loop'**
+  String get createTripNameHint;
+
+  /// No description provided for @createTripDestinationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chiang Mai, Nan…'**
+  String get createTripDestinationHint;
+
+  /// No description provided for @createTripPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get createTripPickDate;
+
+  /// No description provided for @createTripEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end date is before the start'**
+  String get createTripEndBeforeStart;
+
+  /// No description provided for @createTripWhoGoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s going'**
+  String get createTripWhoGoing;
+
+  /// No description provided for @createTripWhoGoingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After creating, share the trip\'s join code with friends'**
+  String get createTripWhoGoingBody;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'สวัสดี, traveller'**
+  String get homeGreeting;
+
+  /// No description provided for @homeGreetingName.
+  ///
+  /// In en, this message translates to:
+  /// **'สวัสดี, {name}'**
+  String homeGreetingName(String name);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where to next?'**
+  String get homeTitle;
+
+  /// No description provided for @homeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips or provinces'**
+  String get homeSearchHint;
+
+  /// No description provided for @homeOpenMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get homeOpenMap;
+
+  /// No description provided for @homeNavHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeNavHome;
+
+  /// No description provided for @homeNextTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next trip'**
+  String get homeNextTrip;
+
+  /// No description provided for @homeNextTripIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next trip · in {days} days'**
+  String homeNextTripIn(int days);
+
+  /// No description provided for @homeTripNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Happening now'**
+  String get homeTripNow;
+
+  /// No description provided for @homeExploreByRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore by region'**
+  String get homeExploreByRegion;
+
+  /// No description provided for @homeExploreRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore {region}'**
+  String homeExploreRegion(String region);
+
+  /// No description provided for @homeSeeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'See map'**
+  String get homeSeeMap;
+
+  /// No description provided for @homePickedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for you'**
+  String get homePickedForYou;
+
+  /// No description provided for @homePlacesMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Provinces'**
+  String get homePlacesMatching;
+
+  /// No description provided for @homeNoTripsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips match your search'**
+  String get homeNoTripsMatch;
+
+  /// No description provided for @homeCreateTripFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a trip first, then plan it on the map'**
+  String get homeCreateTripFirst;
+
+  /// No description provided for @provincePlannerStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String provincePlannerStepOf(int step, int total);
+
+  /// No description provided for @provincePlannerChooseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose provinces in {region}'**
+  String provincePlannerChooseIn(String region);
+
+  /// No description provided for @provincePlannerListView.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get provincePlannerListView;
+
+  /// No description provided for @provincePlannerMapView.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get provincePlannerMapView;
+
+  /// No description provided for @provincePlannerAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No provinces added yet} =1{1 province added} other{{count} provinces added}}'**
+  String provincePlannerAddedCount(int count);
+
+  /// No description provided for @provincePlannerAboutDays.
+  ///
+  /// In en, this message translates to:
+  /// **'About {days} days in {region}'**
+  String provincePlannerAboutDays(int days, String region);
+
+  /// No description provided for @provincePlannerViewTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'View trip'**
+  String get provincePlannerViewTrip;
+
+  /// No description provided for @placeAddToTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {place} to the trip'**
+  String placeAddToTrip(String place);
+
+  /// No description provided for @placeRemoveFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {place} from the trip'**
+  String placeRemoveFromTrip(String place);
+
+  /// No description provided for @placeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String placeDays(int count);
+
+  /// No description provided for @placeDaysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{day} other{days}}'**
+  String placeDaysUnit(int count);
+
+  /// No description provided for @placeSeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get placeSeeDetails;
+
+  /// No description provided for @placeRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get placeRemoveButton;
+
+  /// No description provided for @placeAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get placeAbout;
+
+  /// No description provided for @placeGoodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get placeGoodToKnow;
+
+  /// No description provided for @placeBestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Best time'**
+  String get placeBestTime;
+
+  /// No description provided for @placeStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get placeStay;
+
+  /// No description provided for @placeThingsToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Things to do'**
+  String get placeThingsToDo;
+
+  /// No description provided for @placeAddToATrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a trip'**
+  String get placeAddToATrip;
+
+  /// No description provided for @placeChooseTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to which trip?'**
+  String get placeChooseTrip;
+
+  /// No description provided for @placeNoTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a trip yet.'**
+  String get placeNoTrips;
+
+  /// No description provided for @placeAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Day {day}'**
+  String placeAddToDay(int day);
+
+  /// No description provided for @placePickAnotherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another day'**
+  String get placePickAnotherDay;
+
+  /// No description provided for @placeInTripOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'In your trip · Day {day}'**
+  String placeInTripOnDay(int day);
+
+  /// No description provided for @tripDetailTravellers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 traveller} other{{count} travellers}}'**
+  String tripDetailTravellers(int count);
+
+  /// No description provided for @journeyOtherStops.
+  ///
+  /// In en, this message translates to:
+  /// **'Other stops'**
+  String get journeyOtherStops;
+
+  /// No description provided for @journeyLegSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{stops, plural, =1{1 stop} other{{stops} stops}} · {days, plural, =1{1 day} other{{days} days}}'**
+  String journeyLegSummary(int stops, int days);
+
+  /// No description provided for @journeyAddRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a region'**
+  String get journeyAddRegion;
+
+  /// No description provided for @journeyDayBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} · {date}'**
+  String journeyDayBadge(int day, String date);
+
+  /// No description provided for @journeyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get journeyDone;
+
+  /// No description provided for @journeyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey starts here'**
+  String get journeyEmptyTitle;
+
+  /// No description provided for @journeyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a region on the map and tap the provinces you want to visit, or add a stop by hand.'**
+  String get journeyEmptyBody;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -703,8 +1008,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'th'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'th'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

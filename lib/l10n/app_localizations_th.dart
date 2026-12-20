@@ -42,7 +42,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tripsLoadError => 'โหลดรายการทริปไม่สำเร็จ';
 
   @override
-  String get createTripTitle => 'สร้างทริป';
+  String get createTripTitle => 'ทริปใหม่';
 
   @override
   String get createTripNameLabel => 'ชื่อทริป';
@@ -54,13 +54,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get createTripDestinationLabel => 'จุดหมาย (ไม่บังคับ)';
 
   @override
-  String get createTripStartDateLabel => 'วันเริ่มต้น';
+  String get createTripStartDateLabel => 'วันเริ่ม';
 
   @override
-  String get createTripEndDateLabel => 'วันสิ้นสุด';
+  String get createTripEndDateLabel => 'วันกลับ';
 
   @override
-  String get createTripSubmitButton => 'สร้างทริป';
+  String get createTripSubmitButton => 'สร้างทริปแล้วเลือกภาค';
 
   @override
   String get joinTripTitle => 'เข้าร่วมทริป';
@@ -103,8 +103,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tripLeaveConfirmTitle => 'ออกจากทริปนี้ใช่ไหม?';
 
   @override
-  String get tripLeaveConfirmBody =>
-      'คุณจะต้องใช้รหัสเข้าร่วมเพื่อกลับเข้ามาอีกครั้ง';
+  String get tripLeaveConfirmBody => 'คุณจะต้องใช้รหัสเข้าร่วมเพื่อกลับเข้ามาอีกครั้ง';
 
   @override
   String get stopFormAddTitle => 'เพิ่มจุดหมาย';
@@ -242,8 +241,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profilePasswordsDoNotMatch => 'รหัสผ่านไม่ตรงกัน';
 
   @override
-  String get profilePasswordMustDiffer =>
-      'กรุณาเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
+  String get profilePasswordMustDiffer => 'กรุณาเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
 
   @override
   String get profileWrongCurrentPassword => 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
@@ -253,10 +251,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tripDetailPlanOnMapTitle => 'วางแผนบนแผนที่';
-
-  @override
-  String get tripDetailPlanOnMapSubtitle =>
-      'เลือกภาค แล้วแตะจังหวัดเพื่อเพิ่มลงทริป';
 
   @override
   String get provincePlannerTitle => 'วางแผนบนแผนที่';
@@ -274,9 +268,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get provincePlannerAllRegions => 'ทุกภาค';
-
-  @override
-  String get provincePlannerRegionHint => 'แตะภาคบนแผนที่หรือด้านล่าง';
 
   @override
   String provincePlannerProvinceCount(int count) {
@@ -298,8 +289,8 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String provincePlannerAdded(String province, String date) {
-    return 'เพิ่ม$province วันที่ $date แล้ว';
+  String provincePlannerAdded(String province, int day) {
+    return 'เพิ่ม$provinceในวันที่ $day ของทริปแล้ว';
   }
 
   @override
@@ -319,4 +310,204 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get regionSouth => 'ภาคใต้';
+
+  @override
+  String get createTripNameHint => 'เที่ยวเหนือชิล ๆ';
+
+  @override
+  String get createTripDestinationHint => 'เชียงใหม่ น่าน…';
+
+  @override
+  String get createTripPickDate => 'เลือกวันที่';
+
+  @override
+  String get createTripEndBeforeStart => 'วันกลับอยู่ก่อนวันเริ่ม';
+
+  @override
+  String get createTripWhoGoing => 'ใครไปบ้าง';
+
+  @override
+  String get createTripWhoGoingBody => 'สร้างทริปแล้วส่งรหัสเข้าร่วมให้เพื่อนได้เลย';
+
+  @override
+  String get homeGreeting => 'สวัสดีนักเดินทาง';
+
+  @override
+  String homeGreetingName(String name) {
+    return 'สวัสดี $name';
+  }
+
+  @override
+  String get homeTitle => 'ไปเที่ยวไหนดี?';
+
+  @override
+  String get homeSearchHint => 'ค้นหาทริปหรือจังหวัด';
+
+  @override
+  String get homeOpenMap => 'แผนที่';
+
+  @override
+  String get homeNavHome => 'หน้าหลัก';
+
+  @override
+  String get homeNextTrip => 'ทริปถัดไป';
+
+  @override
+  String homeNextTripIn(int days) {
+    return 'ทริปถัดไป · อีก $days วัน';
+  }
+
+  @override
+  String get homeTripNow => 'กำลังเที่ยวอยู่';
+
+  @override
+  String get homeExploreByRegion => 'เที่ยวตามภาค';
+
+  @override
+  String homeExploreRegion(String region) {
+    return 'เที่ยว$region';
+  }
+
+  @override
+  String get homeSeeMap => 'ดูแผนที่';
+
+  @override
+  String get homePickedForYou => 'แนะนำสำหรับคุณ';
+
+  @override
+  String get homePlacesMatching => 'จังหวัด';
+
+  @override
+  String get homeNoTripsMatch => 'ไม่พบทริปที่ค้นหา';
+
+  @override
+  String get homeCreateTripFirst => 'สร้างทริปก่อน แล้ววางแผนบนแผนที่ได้เลย';
+
+  @override
+  String provincePlannerStepOf(int step, int total) {
+    return 'ขั้นที่ $step จาก $total';
+  }
+
+  @override
+  String provincePlannerChooseIn(String region) {
+    return 'เลือกจังหวัดใน$region';
+  }
+
+  @override
+  String get provincePlannerListView => 'การ์ด';
+
+  @override
+  String get provincePlannerMapView => 'แผนที่';
+
+  @override
+  String provincePlannerAddedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เพิ่มแล้ว $count จังหวัด',
+      zero: 'ยังไม่ได้เพิ่มจังหวัด',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String provincePlannerAboutDays(int days, String region) {
+    return 'ประมาณ $days วันใน$region';
+  }
+
+  @override
+  String get provincePlannerViewTrip => 'ดูทริป';
+
+  @override
+  String placeAddToTrip(String place) {
+    return 'เพิ่ม$placeลงทริป';
+  }
+
+  @override
+  String placeRemoveFromTrip(String place) {
+    return 'เอา$placeออกจากทริป';
+  }
+
+  @override
+  String placeDays(int count) {
+    return '$count วัน';
+  }
+
+  @override
+  String placeDaysUnit(int count) {
+    return 'วัน';
+  }
+
+  @override
+  String get placeSeeDetails => 'ดูรายละเอียด';
+
+  @override
+  String get placeRemoveButton => 'เอาออก';
+
+  @override
+  String get placeAbout => 'เกี่ยวกับที่นี่';
+
+  @override
+  String get placeGoodToKnow => 'ข้อมูลน่ารู้';
+
+  @override
+  String get placeBestTime => 'ช่วงที่ดีที่สุด';
+
+  @override
+  String get placeStay => 'อยู่ประมาณ';
+
+  @override
+  String get placeThingsToDo => 'สิ่งที่น่าทำ';
+
+  @override
+  String get placeAddToATrip => 'เพิ่มลงทริป';
+
+  @override
+  String get placeChooseTrip => 'เพิ่มลงทริปไหน?';
+
+  @override
+  String get placeNoTrips => 'คุณยังไม่มีทริป';
+
+  @override
+  String placeAddToDay(int day) {
+    return 'เพิ่มในวันที่ $day';
+  }
+
+  @override
+  String get placePickAnotherDay => 'เลือกวันอื่น';
+
+  @override
+  String placeInTripOnDay(int day) {
+    return 'อยู่ในทริป · วันที่ $day';
+  }
+
+  @override
+  String tripDetailTravellers(int count) {
+    return '$count คน';
+  }
+
+  @override
+  String get journeyOtherStops => 'จุดอื่น ๆ';
+
+  @override
+  String journeyLegSummary(int stops, int days) {
+    return '$stops จุด · $days วัน';
+  }
+
+  @override
+  String get journeyAddRegion => 'เพิ่มภาค';
+
+  @override
+  String journeyDayBadge(int day, String date) {
+    return 'วันที่ $day · $date';
+  }
+
+  @override
+  String get journeyDone => 'ผ่านไปแล้ว';
+
+  @override
+  String get journeyEmptyTitle => 'การเดินทางเริ่มต้นที่นี่';
+
+  @override
+  String get journeyEmptyBody => 'เลือกภาคบนแผนที่แล้วแตะจังหวัดที่อยากไป หรือเพิ่มจุดแวะเองก็ได้';
 }

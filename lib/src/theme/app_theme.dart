@@ -13,12 +13,23 @@ abstract class AppTheme {
   static final dark = _build(AppColors.dark, Brightness.dark);
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
-    final base = GoogleFonts.manropeTextTheme(
+    // Nunito for reading, rounded Fredoka for anything headline-sized —
+    // the friendly, illustrated look the trip planner is designed around.
+    final body = GoogleFonts.nunitoTextTheme(
       brightness == Brightness.light ? ThemeData.light().textTheme : ThemeData.dark().textTheme,
-    ).apply(
-      bodyColor: colors.textPrimary,
-      displayColor: colors.textPrimary,
     );
+    TextStyle? heading(TextStyle? style) => GoogleFonts.fredoka(textStyle: style, fontWeight: FontWeight.w600);
+    final base = body
+        .copyWith(
+          displayLarge: heading(body.displayLarge),
+          displayMedium: heading(body.displayMedium),
+          displaySmall: heading(body.displaySmall),
+          headlineLarge: heading(body.headlineLarge),
+          headlineMedium: heading(body.headlineMedium),
+          headlineSmall: heading(body.headlineSmall),
+          titleLarge: heading(body.titleLarge),
+        )
+        .apply(bodyColor: colors.textPrimary, displayColor: colors.textPrimary);
 
     return ThemeData(
       // Slide in from the right, back out to the right — on every platform.
@@ -26,7 +37,7 @@ abstract class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: colors.scaffold,
       canvasColor: colors.surface,
-      fontFamily: GoogleFonts.manrope().fontFamily,
+      fontFamily: GoogleFonts.nunito().fontFamily,
       fontFamilyFallback: const ['Noto Sans Thai'],
       textTheme: base,
       colorScheme: ColorScheme(
@@ -58,9 +69,18 @@ abstract class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.card,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide(color: colors.border)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide(color: colors.border)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(999), borderSide: BorderSide(color: colors.primary, width: 1.5)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: BorderSide(color: colors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: BorderSide(color: colors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(999),
+          borderSide: BorderSide(color: colors.primary, width: 1.5),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -90,9 +110,7 @@ abstract class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12.5),
         ),
       ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: colors.primary),
-      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: colors.primary)),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.card,
         foregroundColor: colors.primary,

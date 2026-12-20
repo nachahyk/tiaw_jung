@@ -16,7 +16,20 @@ class AppRoutes {
   static String stopNew(String tripId) => '/tiaw-jung/trips/$tripId/stops/new';
 
   static const String provincePlannerPath = '/tiaw-jung/trips/:id/plan-map';
-  static String provincePlanner(String tripId) => '/tiaw-jung/trips/$tripId/plan-map';
+
+  /// The province planner; with [region] (a `ThaiRegion` name) it opens
+  /// straight on that region's provinces.
+  static String provincePlanner(String tripId, {String? region}) =>
+      '/tiaw-jung/trips/$tripId/plan-map${region == null ? '' : '?region=$region'}';
+
+  /// A province's place page within a trip — it can add itself to the trip.
+  static const String tripPlacePath = '/tiaw-jung/trips/:id/places/:province';
+  static String tripPlace(String tripId, String provinceNameEn) =>
+      '/tiaw-jung/trips/$tripId/places/${Uri.encodeComponent(provinceNameEn)}';
+
+  /// A province's place page on its own (from home's "Picked for you").
+  static const String placePath = '/tiaw-jung/places/:province';
+  static String place(String provinceNameEn) => '/tiaw-jung/places/${Uri.encodeComponent(provinceNameEn)}';
 
   static const String stopEditPath = '/tiaw-jung/trips/:id/stops/:stopId/edit';
   static String stopEdit(String tripId, String stopId) => '/tiaw-jung/trips/$tripId/stops/$stopId/edit';

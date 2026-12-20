@@ -51,6 +51,8 @@ class ItineraryRemoteDataSource {
         .from('itinerary_stops')
         .insert({
           'trip_id': stop.tripId,
+          // Required by the table (not null, no default): the signed-in user adding the stop.
+          'created_by': _client.auth.currentUser!.id,
           'day_date': stop.dayDate.toIso8601String().split('T').first,
           'title': stop.title,
           'address': stop.address,

@@ -23,6 +23,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.terracotta,
     required this.teal,
     required this.clay,
+    required this.peach,
+    required this.sun,
     required this.scaffold,
     required this.surface,
     required this.card,
@@ -53,6 +55,13 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Baked-clay brown — the other six-way spot hue (the West region on the
   /// province map), between [mustard] and [terracotta] without matching either.
   final Color clay;
+
+  /// Warm sky behind the drawn Thai scenes (home hero, place headers).
+  final Color peach;
+
+  /// The sun and other bright highlights in illustrations, and the active
+  /// tab in the dark bottom bar — a lighter, sunnier cousin of [mustard].
+  final Color sun;
   final Color scaffold;
   final Color surface;
   final Color card;
@@ -76,14 +85,16 @@ class AppColors extends ThemeExtension<AppColors> {
     terracotta: Color(0xFFC1440E),
     teal: Color(0xFF3F8F87),
     clay: Color(0xFFA0683F),
-    scaffold: Color(0xFFFFFFFF),
-    surface: Color(0xFFFFFFFF),
-    card: Color(0xFFFDFBF7),
+    peach: Color(0xFFF6D9B8),
+    sun: Color(0xFFF3B950),
+    scaffold: Color(0xFFFBF3E4),
+    surface: Color(0xFFFBF3E4),
+    card: Color(0xFFFFFFFF),
     textPrimary: Color(0xFF1E2B33),
     textMuted: Color(0xFF5C6B72),
     textFaint: Color(0xFF8E9A98),
     textOnPrimary: Color(0xFFF3F8FA),
-    border: Color(0xFFDCE2DE),
+    border: Color(0xFFE6DCCB),
     inactive: Color(0xFFA9B4B0),
   );
 
@@ -100,6 +111,8 @@ class AppColors extends ThemeExtension<AppColors> {
     terracotta: Color(0xFFE06B3C),
     teal: Color(0xFF63B7AC),
     clay: Color(0xFFC9925F),
+    peach: Color(0xFF2E2A24),
+    sun: Color(0xFFF0BC55),
     scaffold: Color(0xFF0F1A20),
     surface: Color(0xFF16242B),
     card: Color(0xFF1E2F37),
@@ -130,6 +143,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? terracotta,
     Color? teal,
     Color? clay,
+    Color? peach,
+    Color? sun,
     Color? scaffold,
     Color? surface,
     Color? card,
@@ -153,6 +168,8 @@ class AppColors extends ThemeExtension<AppColors> {
       terracotta: terracotta ?? this.terracotta,
       teal: teal ?? this.teal,
       clay: clay ?? this.clay,
+      peach: peach ?? this.peach,
+      sun: sun ?? this.sun,
       scaffold: scaffold ?? this.scaffold,
       surface: surface ?? this.surface,
       card: card ?? this.card,
@@ -181,6 +198,8 @@ class AppColors extends ThemeExtension<AppColors> {
       terracotta: Color.lerp(terracotta, other.terracotta, t)!,
       teal: Color.lerp(teal, other.teal, t)!,
       clay: Color.lerp(clay, other.clay, t)!,
+      peach: Color.lerp(peach, other.peach, t)!,
+      sun: Color.lerp(sun, other.sun, t)!,
       scaffold: Color.lerp(scaffold, other.scaffold, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       card: Color.lerp(card, other.card, t)!,

@@ -4,6 +4,8 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 
+import 'package:tiaw_jung/src/features/explore/domain/thai_provinces.dart';
+
 /// Outline of one province, already projected into flat "map units"
 /// (longitude squashed by cos 13.5°, latitude flipped so north is up), so the
 /// painter only has to scale and translate.
@@ -87,6 +89,24 @@ class ProvinceShapes {
             [for (final point in ring as List) project((point as List)[0] as num, point[1] as num)],
         ]),
     });
+  }
+
+  /// The province a point falls in, or null (abroad, at sea, or no fix).
+  ThaiProvince? provinceAt(double? latitude, double? longitude) {
+    if (latitude == null || longitude == null) return null;
+    final p = project(longitude, latitude);
+    for (final province in thaiProvinces) {
+      final shape = byName[province.nameEn];
+      if (shape != null && shape.bounds.contains(p) && shape.path.contains(p)) return province;
+    }
+    return null;
+  }
+
+  /// (latitude, longitude) of a province's label point — where a stop added
+  /// from the map is pinned.
+  (double, double) centerOf(ThaiProvince province) {
+    final (lat, lng) = unproject(byName[province.nameEn]!.center);
+    return (double.parse(lat.toStringAsFixed(5)), double.parse(lng.toStringAsFixed(5)));
   }
 
   static Offset project(num lon, num lat) => Offset(lon * _lonScale, -lat.toDouble());

@@ -16,6 +16,7 @@ class ThailandMap extends StatefulWidget {
     super.key,
     required this.shapes,
     required this.region,
+    this.highlight,
     required this.selected,
     required this.inTrip,
     required this.onTapProvince,
@@ -23,6 +24,10 @@ class ThailandMap extends StatefulWidget {
 
   final ProvinceShapes shapes;
   final ThaiRegion? region;
+
+  /// With no [region]: the region to pick out in full color while the rest
+  /// of the country stays pale (the region step's current choice).
+  final ThaiRegion? highlight;
   final ThaiProvince? selected;
 
   /// English names of provinces already on the trip — marked with a pin.
@@ -118,6 +123,7 @@ class _ThailandMapState extends State<ThailandMap> with SingleTickerProviderStat
                 shapes: widget.shapes,
                 view: _currentView,
                 region: widget.region,
+                highlight: widget.highlight,
                 selected: widget.selected,
                 inTrip: widget.inTrip,
                 colors: colors,
@@ -166,6 +172,7 @@ class _ThailandPainter extends CustomPainter {
     required this.shapes,
     required this.view,
     required this.region,
+    required this.highlight,
     required this.selected,
     required this.inTrip,
     required this.colors,
@@ -177,6 +184,7 @@ class _ThailandPainter extends CustomPainter {
   final ProvinceShapes shapes;
   final Rect view;
   final ThaiRegion? region;
+  final ThaiRegion? highlight;
   final ThaiProvince? selected;
   final Set<String> inTrip;
   final AppColors colors;
@@ -214,7 +222,8 @@ class _ThailandPainter extends CustomPainter {
       final hue = province.region.color(colors);
       final Color color;
       if (region == null) {
-        color = Color.alphaBlend(hue.withValues(alpha: 0.78), colors.surface);
+        final dim = highlight != null && province.region != highlight;
+        color = Color.alphaBlend(hue.withValues(alpha: dim ? 0.3 : 0.85), colors.surface);
       } else if (province.region != region) {
         color = Color.alphaBlend(colors.inactive.withValues(alpha: 0.28), colors.surface);
       } else if (province == selected) {
@@ -303,6 +312,7 @@ class _ThailandPainter extends CustomPainter {
   bool shouldRepaint(_ThailandPainter old) =>
       old.view != view ||
       old.region != region ||
+      old.highlight != highlight ||
       old.selected != selected ||
       old.inTrip != inTrip ||
       old.colors != colors ||

@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tiaw_jung/src/features/explore/domain/thai_provinces.dart';
 import 'package:tiaw_jung/src/features/explore/presentation/pages/place_detail_page.dart';
 import 'package:tiaw_jung/src/features/explore/presentation/trip_planning.dart';
+import 'package:tiaw_jung/src/features/itinerary/domain/entities/itinerary_stop.dart';
+import 'package:tiaw_jung/src/features/itinerary/presentation/pages/stop_form_page.dart';
 import 'package:tiaw_jung/src/features/trips/domain/entities/trip.dart';
 import 'package:tiaw_jung/src/features/trips/presentation/pages/trip_detail_page.dart';
 import 'package:tiaw_jung/src/features/trips/presentation/pages/trips_list_page.dart';
@@ -42,11 +45,21 @@ void main() {
     });
   });
 
-  test('journey legs follow the regions in travel order', () {
-    final legs = JourneyLeg.of(stops, testShapes);
-    expect(legs.map((l) => l.region), [ThaiRegion.north, ThaiRegion.northeast, null]);
-    expect(legs.first.stops.map((s) => s.title), ['Chiang Mai', 'Nan']);
-    expect(JourneyLeg.of(stops, null), hasLength(1), reason: 'one leg until outlines load');
+  test('the plan lists every trip day, stops by time', () {
+    final trip = _trip(start: jan10, end: DateTime(2027, 1, 14));
+    final timed = ItineraryStop(
+      id: 'x',
+      tripId: 't1',
+      dayDate: jan10,
+      title: 'Breakfast',
+      startTime: const TimeOfDay(hour: 8, minute: 0),
+      sortOrder: 5,
+    );
+    final days = PlanDay.of(trip, [...stops, timed]);
+    expect(days.map((d) => d.date.day), [10, 11, 12, 13, 14], reason: 'day 14 is empty but still shown');
+    expect(days.first.stops.map((s) => s.title), ['Breakfast', 'Chiang Mai']);
+    expect(days.last.stops, isEmpty);
+    expect(PlanDay.of(null, stops).map((d) => d.date.day), [10, 11, 12, 13], reason: 'undated: only planned days');
   });
 
   test('the next trip is the soonest one not yet over', () {
@@ -60,24 +73,23 @@ void main() {
     expect(TripsListPage.nextTrip([past], today), isNull);
   });
 
-  testWidgets('the journey shows one tab per region and its stops', (tester) async {
+  testWidgets('the trip shows its plan day by day', (tester) async {
     await pumpTripPage(
       tester,
       TripDetailPage(tripId: 't1', shapesLoader: (_) async => testShapes, today: DateTime(2027, 1, 11)),
       itinerary: FakeItinerary(stops),
-      trip: _trip(start: jan10),
+      trip: _trip(start: jan10, end: DateTime(2027, 1, 14)),
     );
-    expect(find.text('North'), findsOneWidget);
-    expect(find.text('Northeast'), findsOneWidget);
+    expect(find.text('Day 1'), findsOneWidget);
+    expect(find.text('Sun 10 Jan'), findsOneWidget);
     expect(find.text('Chiang Mai'), findsOneWidget);
-    expect(find.text('Day 1 · 10/1'), findsOneWidget);
+    expect(find.text('Nan'), findsOneWidget);
     expect(find.bySemanticsLabel('Done'), findsOneWidget, reason: 'only day 1 is before "today"');
-    expect(find.text('Khon Kaen'), findsNothing);
+    expect(find.text('ABC123'), findsNothing, reason: 'the code sits inside the invite line');
+    expect(find.textContaining('ABC123', findRichText: true), findsOneWidget);
 
-    await tester.tap(find.text('Northeast'));
-    await tester.pumpAndSettle();
-    expect(find.text('Khon Kaen'), findsOneWidget);
-    expect(find.text('Day 3 · 12/1'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Day 5'), 200);
+    expect(find.text('Nothing planned yet'), findsOneWidget, reason: 'day 5 has no stops');
   });
 
   testWidgets('an empty journey invites planning on the map', (tester) async {
@@ -106,5 +118,25 @@ void main() {
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     expect(find.text('Add to Day 2'), findsOneWidget);
+  });
+
+  testWidgets('a new stop starts on the trip\'s next open day', (tester) async {
+    await pumpTripPage(
+      tester,
+      const StopFormPage(tripId: 't1'),
+      itinerary: FakeItinerary(stops),
+      trip: _trip(start: jan10, end: DateTime(2027, 1, 14)),
+    );
+    expect(find.text('Day 5 · Thu 14 Jan'), findsOneWidget);
+  });
+
+  testWidgets('adding from a day starts the form on that day', (tester) async {
+    await pumpTripPage(
+      tester,
+      StopFormPage(tripId: 't1', initialDay: DateTime(2027, 1, 11)),
+      itinerary: FakeItinerary(stops),
+      trip: _trip(start: jan10, end: DateTime(2027, 1, 14)),
+    );
+    expect(find.text('Day 2 · Mon 11 Jan'), findsOneWidget);
   });
 }

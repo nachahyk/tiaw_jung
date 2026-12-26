@@ -36,14 +36,16 @@
   },
   "tripDetailEmptyDay": "Nothing planned yet",
   "tripDetailAddStopButton": "Add Stop",
-  "tripDetailJoinCode": "Join code: {code}",
-  "@tripDetailJoinCode": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
+  "tripDetailInviteHint": "Invite friends with code",
+  "tripDetailCopyCode": "Copy",
+  "tripDetailCodeCopied": "Copied {code} — send it to friends so they can join",
+  "@tripDetailCodeCopied": { "placeholders": {"code": {"type": "String"}} },
+  "tripDetailDayNumber": "Day {number}",
+  "@tripDetailDayNumber": { "placeholders": {"number": {"type": "int"}} },
+  "tripDetailAddShort": "Add",
+  "tripDetailAddToDay": "Add a stop to Day {number}",
+  "@tripDetailAddToDay": { "placeholders": {"number": {"type": "int"}} },
+  "homePickTripTitle": "Plan in which trip?",
   "tripMembersTitle": "Members",
   "tripLeaveButton": "Leave Trip",
   "tripLeaveConfirmTitle": "Leave this trip?",
@@ -54,6 +56,7 @@
   "stopFormNameRequired": "Name is required",
   "stopFormDayLabel": "Day",
   "stopFormTimeLabel": "Time (optional)",
+  "stopFormAddTime": "Add time",
   "stopFormAddressLabel": "Location",
   "stopFormAddressHint": "Tap to pick on map",
   "stopFormNoteLabel": "Note (optional)",
@@ -118,6 +121,11 @@
     }
   },
   "provincePlannerTapHint": "Tap a province on the map or in the list",
+  "provincePlannerPopularSpot": "Must-see: {place}",
+  "@provincePlannerPopularSpot": {
+    "description": "Under a province picked on the map: its best-known place.",
+    "placeholders": { "place": { "type": "String" } }
+  },
   "provincePlannerAddButton": "Add",
   "provincePlannerInTrip": "In your trip",
   "provincePlannerPickDay": "Which day for {province}?",
@@ -293,30 +301,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "journeyOtherStops": "Other stops",
-  "journeyLegSummary": "{stops, plural, =1{1 stop} other{{stops} stops}} · {days, plural, =1{1 day} other{{days} days}}",
-  "@journeyLegSummary": {
-    "placeholders": {
-      "stops": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "journeyAddRegion": "Add a region",
-  "journeyDayBadge": "Day {day} · {date}",
-  "@journeyDayBadge": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "date": {
-        "type": "String"
       }
     }
   },

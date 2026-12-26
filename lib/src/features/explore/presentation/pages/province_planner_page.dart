@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tiaw_jung/l10n/app_localizations.dart';
 import 'package:tiaw_jung/src/core/widgets/tj_page_header.dart';
 import 'package:tiaw_jung/src/features/explore/data/province_shapes.dart';
+import 'package:tiaw_jung/src/features/explore/domain/popular_places.dart';
 import 'package:tiaw_jung/src/features/explore/domain/province_guide.dart';
 import 'package:tiaw_jung/src/features/explore/domain/thai_provinces.dart';
 import 'package:tiaw_jung/src/features/explore/presentation/trip_planning.dart';
@@ -565,7 +567,8 @@ class _MapBrowse extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: ColoredBox(
-                color: colors.card,
+                // The sea the 3D map sits in, as on the region step.
+                color: Color.alphaBlend(colors.primary.withValues(alpha: 0.12), colors.card),
                 child: Semantics(
                   label: l10n.provincePlannerMapLabel,
                   child: ThailandMap(
@@ -596,6 +599,24 @@ class _MapBrowse extends StatelessWidget {
                           selected.localName(context),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
                         ),
+                        if (PopularPlace.of(selected) case final spot?)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              children: [
+                                SvgPicture.asset(spot.kind.asset, height: 18, width: 15),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    l10n.provincePlannerPopularSpot(spot.name.of(context)),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 12.5, color: colors.textMuted),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         Text(
                           isIn ? l10n.provincePlannerInTrip : l10n.placeSeeDetails,
                           style: TextStyle(fontSize: 12.5, color: colors.primary, fontWeight: FontWeight.w700),

@@ -89,9 +89,31 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tripDetailAddStopButton => 'เพิ่มจุดหมาย';
 
   @override
-  String tripDetailJoinCode(String code) {
-    return 'รหัสเข้าร่วม: $code';
+  String get tripDetailInviteHint => 'ชวนเพื่อนด้วยรหัส';
+
+  @override
+  String get tripDetailCopyCode => 'คัดลอก';
+
+  @override
+  String tripDetailCodeCopied(String code) {
+    return 'คัดลอก $code แล้ว ส่งให้เพื่อนเพื่อเข้าร่วมทริป';
   }
+
+  @override
+  String tripDetailDayNumber(int number) {
+    return 'วันที่ $number';
+  }
+
+  @override
+  String get tripDetailAddShort => 'เพิ่ม';
+
+  @override
+  String tripDetailAddToDay(int number) {
+    return 'เพิ่มจุดแวะในวันที่ $number';
+  }
+
+  @override
+  String get homePickTripTitle => 'วางแผนในทริปไหน?';
 
   @override
   String get tripMembersTitle => 'สมาชิก';
@@ -103,7 +125,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tripLeaveConfirmTitle => 'ออกจากทริปนี้ใช่ไหม?';
 
   @override
-  String get tripLeaveConfirmBody => 'คุณจะต้องใช้รหัสเข้าร่วมเพื่อกลับเข้ามาอีกครั้ง';
+  String get tripLeaveConfirmBody =>
+      'คุณจะต้องใช้รหัสเข้าร่วมเพื่อกลับเข้ามาอีกครั้ง';
 
   @override
   String get stopFormAddTitle => 'เพิ่มจุดหมาย';
@@ -122,6 +145,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stopFormTimeLabel => 'เวลา (ไม่บังคับ)';
+
+  @override
+  String get stopFormAddTime => 'ใส่เวลา';
 
   @override
   String get stopFormAddressLabel => 'ตำแหน่ง';
@@ -241,7 +267,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get profilePasswordsDoNotMatch => 'รหัสผ่านไม่ตรงกัน';
 
   @override
-  String get profilePasswordMustDiffer => 'กรุณาเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
+  String get profilePasswordMustDiffer =>
+      'กรุณาเลือกรหัสผ่านที่ต่างจากรหัสผ่านปัจจุบัน';
 
   @override
   String get profileWrongCurrentPassword => 'รหัสผ่านปัจจุบันไม่ถูกต้อง';
@@ -276,6 +303,11 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get provincePlannerTapHint => 'แตะจังหวัดบนแผนที่หรือในรายการ';
+
+  @override
+  String provincePlannerPopularSpot(String place) {
+    return 'ห้ามพลาด: $place';
+  }
 
   @override
   String get provincePlannerAddButton => 'เพิ่ม';
@@ -327,7 +359,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get createTripWhoGoing => 'ใครไปบ้าง';
 
   @override
-  String get createTripWhoGoingBody => 'สร้างทริปแล้วส่งรหัสเข้าร่วมให้เพื่อนได้เลย';
+  String get createTripWhoGoingBody =>
+      'สร้างทริปแล้วส่งรหัสเข้าร่วมให้เพื่อนได้เลย';
 
   @override
   String get homeGreeting => 'สวัสดีนักเดินทาง';
@@ -487,27 +520,12 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get journeyOtherStops => 'จุดอื่น ๆ';
-
-  @override
-  String journeyLegSummary(int stops, int days) {
-    return '$stops จุด · $days วัน';
-  }
-
-  @override
-  String get journeyAddRegion => 'เพิ่มภาค';
-
-  @override
-  String journeyDayBadge(int day, String date) {
-    return 'วันที่ $day · $date';
-  }
-
-  @override
   String get journeyDone => 'ผ่านไปแล้ว';
 
   @override
   String get journeyEmptyTitle => 'การเดินทางเริ่มต้นที่นี่';
 
   @override
-  String get journeyEmptyBody => 'เลือกภาคบนแผนที่แล้วแตะจังหวัดที่อยากไป หรือเพิ่มจุดแวะเองก็ได้';
+  String get journeyEmptyBody =>
+      'เลือกภาคบนแผนที่แล้วแตะจังหวัดที่อยากไป หรือเพิ่มจุดแวะเองก็ได้';
 }

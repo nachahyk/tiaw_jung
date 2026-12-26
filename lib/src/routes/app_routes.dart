@@ -13,7 +13,10 @@ class AppRoutes {
   static String tripDetail(String id) => '/tiaw-jung/trips/$id';
 
   static const String stopNewPath = '/tiaw-jung/trips/:id/stops/new';
-  static String stopNew(String tripId) => '/tiaw-jung/trips/$tripId/stops/new';
+
+  /// Adding a stop; with [day] the form starts on that day.
+  static String stopNew(String tripId, {DateTime? day}) =>
+      '/tiaw-jung/trips/$tripId/stops/new${day == null ? '' : '?day=${day.year}-${day.month}-${day.day}'}';
 
   static const String provincePlannerPath = '/tiaw-jung/trips/:id/plan-map';
 

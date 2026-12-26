@@ -1,25 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:core_infra/core_infra.dart';
 
 import 'package:tiaw_jung/src/theme/app_colors.dart';
 import 'package:tiaw_jung/l10n/app_localizations.dart';
 import 'package:tiaw_jung/src/core/widgets/tj_page_header.dart';
+import 'package:tiaw_jung/src/features/explore/presentation/trip_planning.dart';
 import 'package:tiaw_jung/src/features/itinerary/domain/entities/itinerary_stop.dart';
 import 'package:tiaw_jung/src/features/itinerary/presentation/controllers/itinerary_cubit.dart';
 import 'package:tiaw_jung/src/features/itinerary/presentation/controllers/itinerary_state.dart';
 import 'package:tiaw_jung/src/features/itinerary/presentation/pages/tj_location_picker_page.dart';
+import 'package:tiaw_jung/src/features/trips/presentation/controllers/trip_detail_cubit.dart';
 
 /// Add/Edit form for a single itinerary stop. When [stopId] is null this
 /// creates a new stop (defaulting to the trip's first day); otherwise it
 /// edits the existing stop looked up from `ItineraryCubit`'s already-loaded
 /// list.
 class StopFormPage extends StatefulWidget {
-  const StopFormPage({super.key, required this.tripId, this.stopId});
+  const StopFormPage({super.key, required this.tripId, this.stopId, this.initialDay});
 
   final String tripId;
   final String? stopId;
+
+  /// The day a new stop starts on; without it, the trip's next open day
+  /// (see [TripPlanning.suggestedDay]).
+  final DateTime? initialDay;
 
   @override
   State<StopFormPage> createState() => _StopFormPageState();
@@ -31,12 +38,14 @@ class _StopFormPageState extends State<StopFormPage> {
   final _noteController = TextEditingController();
 
   ItineraryStop? _editing;
-  DateTime _dayDate = DateTime.now();
+  DateTime _dayDate = DateUtils.dateOnly(DateTime.now());
+
+  /// Set once the user picks a day, so loading data no longer moves it.
+  bool _dayPicked = false;
   TimeOfDay? _startTime;
   String? _address;
   double? _lat;
   double? _lng;
-  bool _initialized = false;
 
   void _initFromExisting(ItineraryStop stop) {
     _editing = stop;
@@ -57,14 +66,29 @@ class _StopFormPageState extends State<StopFormPage> {
   }
 
   Future<void> _pickDay() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dayDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
-    );
+    // Within the trip's dates when it has them, so a stop can't land on a
+    // day outside the trip by accident.
+    final trip = context.read<TripDetailCubit>().state.trip;
+    final now = DateUtils.dateOnly(DateTime.now());
+    var first = trip?.startDate ?? now.subtract(const Duration(days: 365));
+    var last = trip?.endDate ?? now.add(const Duration(days: 365 * 2));
+    if (_dayDate.isBefore(first)) first = _dayDate;
+    if (_dayDate.isAfter(last)) last = _dayDate;
+    final picked = await showDatePicker(context: context, initialDate: _dayDate, firstDate: first, lastDate: last);
     if (picked == null) return;
-    setState(() => _dayDate = picked);
+    setState(() {
+      _dayDate = picked;
+      _dayPicked = true;
+    });
+  }
+
+  /// "Day 2 · Mon 11 Jan" — the trip day as well as the date.
+  String _dayLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final trip = context.read<TripDetailCubit>().state.trip;
+    final stops = context.read<ItineraryCubit>().state.stops;
+    final date = DateFormat('EEE d MMM', Localizations.localeOf(context).toLanguageTag()).format(_dayDate);
+    return l10n.tripDetailDayLabel(TripPlanning.dayNumber(trip, stops, _dayDate), date);
   }
 
   Future<void> _pickTime() async {
@@ -100,7 +124,13 @@ class _StopFormPageState extends State<StopFormPage> {
       longitude: _lng,
       startTime: _startTime,
       note: _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
-      sortOrder: _editing?.sortOrder ?? 0,
+      sortOrder:
+          _editing?.sortOrder ??
+          // A new stop goes after the ones already on its day.
+          cubit.state.stops
+                  .where((s) => DateUtils.isSameDay(s.dayDate, _dayDate))
+                  .fold<int>(-1, (m, s) => s.sortOrder > m ? s.sortOrder : m) +
+              1,
     );
     if (_editing == null) {
       cubit.addStop(stop);
@@ -120,17 +150,21 @@ class _StopFormPageState extends State<StopFormPage> {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppColors.of(context);
 
-    if (!_initialized) {
-      _initialized = true;
-      final stopId = widget.stopId;
-      if (stopId != null) {
-        for (final stop in context.read<ItineraryCubit>().state.stops) {
-          if (stop.id == stopId) {
-            _initFromExisting(stop);
-            break;
-          }
+    // Trip and stops may still be loading (e.g. opened from a link), so
+    // these follow them until the user takes over.
+    final trip = context.watch<TripDetailCubit>().state.trip;
+    final stops = context.watch<ItineraryCubit>().state.stops;
+    final stopId = widget.stopId;
+    if (stopId != null && _editing == null) {
+      for (final stop in stops) {
+        if (stop.id == stopId) {
+          _initFromExisting(stop);
+          break;
         }
       }
+    }
+    if (stopId == null && !_dayPicked) {
+      _dayDate = widget.initialDay ?? TripPlanning.suggestedDay(trip, stops);
     }
 
     return Scaffold(
@@ -142,9 +176,9 @@ class _StopFormPageState extends State<StopFormPage> {
             context.read<ItineraryCubit>().resetActionStatus();
             if (context.canPop()) context.pop();
           } else if (state.actionStatus == ItineraryActionStatus.failure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.actionError ?? l10n.commonSomethingWentWrong)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.actionError ?? l10n.commonSomethingWentWrong)));
             context.read<ItineraryCubit>().resetActionStatus();
           }
         },
@@ -170,24 +204,35 @@ class _StopFormPageState extends State<StopFormPage> {
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton(
+                              flex: 3,
+                              child: OutlinedButton.icon(
                                 onPressed: _pickDay,
-                                child: Text('${l10n.stopFormDayLabel}: ${_dayDate.day}/${_dayDate.month}'),
+                                icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                                label: Text(_dayLabel(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+                                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: OutlinedButton(
+                              flex: 2,
+                              child: OutlinedButton.icon(
                                 onPressed: _pickTime,
-                                child: Text(_startTime == null
-                                    ? l10n.stopFormTimeLabel
-                                    : _startTime!.format(context)),
+                                icon: const Icon(Icons.schedule_rounded, size: 16),
+                                label: Text(
+                                  _startTime == null ? l10n.stopFormAddTime : _startTime!.format(context),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 14),
-                        Text(l10n.stopFormAddressLabel, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary)),
+                        Text(
+                          l10n.stopFormAddressLabel,
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                        ),
                         const SizedBox(height: 8),
                         InkWell(
                           borderRadius: BorderRadius.circular(14),
@@ -207,7 +252,10 @@ class _StopFormPageState extends State<StopFormPage> {
                                 Expanded(
                                   child: Text(
                                     _address ?? l10n.stopFormAddressHint,
-                                    style: TextStyle(fontSize: 13.5, color: _address == null ? colors.textFaint : colors.textPrimary),
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: _address == null ? colors.textFaint : colors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -221,8 +269,22 @@ class _StopFormPageState extends State<StopFormPage> {
                         const SizedBox(height: 14),
                         TextFormField(
                           controller: _noteController,
-                          maxLines: 2,
-                          decoration: InputDecoration(labelText: l10n.stopFormNoteLabel),
+                          minLines: 2,
+                          maxLines: 4,
+                          // A pill border only suits one line; a note box
+                          // gets ordinary rounded corners.
+                          decoration: InputDecoration(
+                            labelText: l10n.stopFormNoteLabel,
+                            alignLabelWithHint: true,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(18),
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(18),
+                              borderSide: BorderSide(color: colors.primary, width: 1.5),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         FilledButton(
@@ -235,7 +297,10 @@ class _StopFormPageState extends State<StopFormPage> {
                           const SizedBox(height: 10),
                           OutlinedButton(
                             onPressed: isSaving ? null : _delete,
-                            style: OutlinedButton.styleFrom(foregroundColor: colors.terracotta, side: BorderSide(color: colors.terracotta)),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: colors.terracotta,
+                              side: BorderSide(color: colors.terracotta),
+                            ),
                             child: Text(l10n.stopFormDeleteButton),
                           ),
                         ],

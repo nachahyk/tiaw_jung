@@ -1,8 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import 'package:tiaw_jung/l10n/app_localizations.dart';
 import 'package:tiaw_jung/src/core/widgets/illustrations.dart';
@@ -19,9 +19,11 @@ import 'package:tiaw_jung/src/features/trips/presentation/controllers/trip_detai
 import 'package:tiaw_jung/src/routes/app_routes.dart';
 import 'package:tiaw_jung/src/theme/app_colors.dart';
 
-/// A trip as a journey: one tab per region the stops pass through, and the
-/// stops laid along a winding road in day order. A stop opens its edit
-/// form; the bottom bar adds a stop by hand or plans on the province map.
+/// A trip, day by day: every day of the trip (and any day with a stop
+/// outside it) in order, each with its stops sorted by time and a button to
+/// add one to that day. Empty days stay visible so gaps in the plan show.
+/// A stop opens its edit form; the bottom bar adds a stop or plans on the
+/// province map, and the row under the header copies the join code.
 ///
 /// `TripDetailCubit` (the trip + its members) and `ItineraryCubit` are both
 /// scoped to this one trip, provided fresh per navigation by
@@ -32,43 +34,50 @@ class TripDetailPage extends StatefulWidget {
   final String tripId;
   final Future<ProvinceShapes> Function(BuildContext context)? shapesLoader;
 
-  /// Stops on days before this are ticked as done. Tests pin it.
+  /// Days before this are ticked as done. Tests pin it.
   final DateTime? today;
 
   @override
   State<TripDetailPage> createState() => _TripDetailPageState();
 }
 
-/// The journey's tabs: a region, or "other" for stops outside any province.
-class JourneyLeg {
-  const JourneyLeg(this.region, this.stops);
+/// One day of the plan: its date and its stops in visiting order.
+class PlanDay {
+  const PlanDay(this.date, this.stops);
 
-  final ThaiRegion? region;
+  final DateTime date;
   final List<ItineraryStop> stops;
 
-  String get key => region?.name ?? 'other';
-
-  /// Groups [stops] (in day order) by region, legs ordered by where the
-  /// trip goes first. Without [shapes] yet, everything is one leg.
-  static List<JourneyLeg> of(List<ItineraryStop> stops, ProvinceShapes? shapes) {
-    final sorted = [...stops]
-      ..sort((a, b) {
-        final byDay = a.dayDate.compareTo(b.dayDate);
-        return byDay != 0 ? byDay : a.sortOrder.compareTo(b.sortOrder);
-      });
-    final legs = <String, (ThaiRegion?, List<ItineraryStop>)>{};
-    for (final stop in sorted) {
-      final region = shapes?.provinceAt(stop.latitude, stop.longitude)?.region;
-      final key = region?.name ?? 'other';
-      (legs[key] ??= (region, <ItineraryStop>[])).$2.add(stop);
+  /// Every trip day from [trip]'s start to end, plus any other day that has
+  /// a stop, oldest first. Stops sort by start time (untimed ones after),
+  /// then by their saved order.
+  static List<PlanDay> of(Trip? trip, List<ItineraryStop> stops) {
+    final byDay = <DateTime, List<ItineraryStop>>{};
+    final start = trip?.startDate, end = trip?.endDate;
+    if (start != null && end != null && !end.isBefore(start)) {
+      for (var d = DateUtils.dateOnly(start); !d.isAfter(end); d = DateUtils.addDaysToDate(d, 1)) {
+        byDay[d] = [];
+      }
     }
-    return [for (final leg in legs.values) JourneyLeg(leg.$1, leg.$2)];
+    for (final stop in stops) {
+      (byDay[DateUtils.dateOnly(stop.dayDate)] ??= []).add(stop);
+    }
+    int minutes(ItineraryStop s) => s.startTime == null ? 24 * 60 : s.startTime!.hour * 60 + s.startTime!.minute;
+    return [
+      for (final day in byDay.keys.toList()..sort())
+        PlanDay(
+          day,
+          byDay[day]!..sort((a, b) {
+            final byTime = minutes(a).compareTo(minutes(b));
+            return byTime != 0 ? byTime : a.sortOrder.compareTo(b.sortOrder);
+          }),
+        ),
+    ];
   }
 }
 
 class _TripDetailPageState extends State<TripDetailPage> {
   Future<ProvinceShapes>? _shapes;
-  String? _tab;
 
   @override
   void didChangeDependencies() {
@@ -95,37 +104,22 @@ class _TripDetailPageState extends State<TripDetailPage> {
               state: tripState,
               onMembers: trip == null ? null : () => _showMembers(context, tripState),
             ),
+            if (trip != null) _InviteRow(code: trip.joinCode),
             Expanded(
               child: itineraryState.status == ItineraryStatus.loading && itineraryState.stops.isEmpty
                   ? const Center(child: CircularProgressIndicator())
+                  : itineraryState.stops.isEmpty
+                  ? _EmptyJourney(tripId: widget.tripId)
                   : FutureBuilder<ProvinceShapes>(
                       future: _shapes,
-                      builder: (context, snapshot) {
-                        final legs = JourneyLeg.of(itineraryState.stops, snapshot.data);
-                        if (legs.isEmpty) return _EmptyJourney(tripId: widget.tripId);
-                        final current = legs.firstWhere((l) => l.key == _tab, orElse: () => legs.first);
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _LegTabs(
-                              legs: legs,
-                              current: current,
-                              onPick: (leg) => setState(() => _tab = leg.key),
-                              onAdd: () => context.push(AppRoutes.provincePlanner(widget.tripId)),
-                            ),
-                            Expanded(
-                              child: _JourneyRoad(
-                                leg: current,
-                                trip: trip,
-                                allStops: itineraryState.stops,
-                                shapes: snapshot.data,
-                                tripId: widget.tripId,
-                                today: widget.today ?? DateTime.now(),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                      builder: (context, snapshot) => _DayList(
+                        days: PlanDay.of(trip, itineraryState.stops),
+                        trip: trip,
+                        allStops: itineraryState.stops,
+                        shapes: snapshot.data,
+                        tripId: widget.tripId,
+                        today: widget.today ?? DateTime.now(),
+                      ),
                     ),
             ),
           ],
@@ -257,7 +251,6 @@ class _JourneyHeader extends StatelessWidget {
             ? TripPlanning.shortDate(start)
             : '${TripPlanning.shortDate(start)} – ${TripPlanning.shortDate(end)}',
       if (state.members.isNotEmpty) l10n.tripDetailTravellers(state.members.length),
-      if (trip != null) l10n.tripDetailJoinCode(trip.joinCode),
     ];
     final members = state.members;
     final avatarColors = [colors.sun, colors.water, colors.oliveTint];
@@ -376,168 +369,61 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-class _LegTabs extends StatelessWidget {
-  const _LegTabs({required this.legs, required this.current, required this.onPick, required this.onAdd});
+/// The join code, always one tap from the clipboard — inviting friends is
+/// how a shared trip starts.
+class _InviteRow extends StatelessWidget {
+  const _InviteRow({required this.code});
 
-  final List<JourneyLeg> legs;
-  final JourneyLeg current;
-  final ValueChanged<JourneyLeg> onPick;
-  final VoidCallback onAdd;
+  final String code;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-      child: SizedBox(
-        height: 56,
-        child: Row(
-          children: [
-            Expanded(
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: legs.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 6),
-                itemBuilder: (context, i) {
-                  final leg = legs[i];
-                  final on = leg.key == current.key;
-                  final days = leg.stops.map((s) => DateUtils.dateOnly(s.dayDate)).toSet().length;
-                  return Semantics(
-                    selected: on,
-                    button: true,
-                    child: Material(
-                      color: on ? _ground(leg, colors) : colors.card,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                      child: InkWell(
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                        onTap: () => onPick(leg),
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 108),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          alignment: Alignment.center,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                leg.region?.label(l10n) ?? l10n.journeyOtherStops,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: on ? colors.textPrimary : colors.textMuted,
-                                ),
-                              ),
-                              Text(
-                                l10n.journeyLegSummary(leg.stops.length, days),
-                                style: TextStyle(fontSize: 11.5, color: colors.textMuted),
-                              ),
-                            ],
-                          ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Material(
+        color: colors.primaryTint,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () async {
+            await Clipboard.setData(ClipboardData(text: code));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.tripDetailCodeCopied(code))));
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            child: Row(
+              children: [
+                Icon(Icons.group_add_outlined, size: 20, color: colors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${l10n.tripDetailInviteHint}  '),
+                        TextSpan(
+                          text: code,
+                          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: colors.textPrimary),
                         ),
-                      ),
+                      ],
                     ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: 6),
-            Tooltip(
-              message: l10n.journeyAddRegion,
-              child: Material(
-                color: colors.card,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                child: InkWell(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                  onTap: onAdd,
-                  child: SizedBox(width: 52, height: 56, child: Icon(Icons.add_rounded, color: colors.textPrimary)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-Color _ground(JourneyLeg leg, AppColors colors) =>
-    Color.alphaBlend((leg.region?.color(colors) ?? colors.inactive).withValues(alpha: 0.2), colors.scaffold);
-
-class _JourneyRoad extends StatelessWidget {
-  const _JourneyRoad({
-    required this.leg,
-    required this.trip,
-    required this.allStops,
-    required this.shapes,
-    required this.tripId,
-    required this.today,
-  });
-
-  final JourneyLeg leg;
-  final Trip? trip;
-  final List<ItineraryStop> allStops;
-  final ProvinceShapes? shapes;
-  final String tripId;
-  final DateTime today;
-
-  static const _rowHeight = 150.0;
-  static const _cardHeight = 118.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final ground = _ground(leg, colors);
-    final hue = leg.region?.color(colors) ?? colors.inactive;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30)),
-        child: ColoredBox(
-          color: ground,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final cardWidth = (width * 0.5).clamp(140.0, 220.0);
-              final left = 14.0, right = width - cardWidth - 14;
-              final positions = [
-                for (var i = 0; i < leg.stops.length; i++) Offset(i.isEven ? left : right, 22 + i * _rowHeight),
-              ];
-              final centers = [for (final p in positions) p + Offset(cardWidth / 2, _cardHeight / 2)];
-              final height = math.max(constraints.maxHeight, 22 + leg.stops.length * _rowHeight + 40);
-              return SingleChildScrollView(
-                child: SizedBox(
-                  height: height,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: JourneyRoadPainter(
-                            points: centers,
-                            road: Color.alphaBlend(colors.card.withValues(alpha: 0.7), ground),
-                            line: colors.card,
-                            decor: Color.alphaBlend(hue.withValues(alpha: 0.35), ground),
-                          ),
-                        ),
-                      ),
-                      for (final (i, stop) in leg.stops.indexed)
-                        Positioned(
-                          left: positions[i].dx,
-                          top: positions[i].dy,
-                          width: cardWidth,
-                          height: _cardHeight,
-                          child: _StopCard(
-                            stop: stop,
-                            dayNumber: TripPlanning.dayNumber(trip, allStops, stop.dayDate),
-                            province: shapes?.provinceAt(stop.latitude, stop.longitude),
-                            done: DateUtils.dateOnly(stop.dayDate).isBefore(DateUtils.dateOnly(today)),
-                            onTap: () => context.push(AppRoutes.stopEdit(tripId, stop.id)),
-                          ),
-                        ),
-                    ],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: colors.textMuted),
                   ),
                 ),
-              );
-            },
+                Icon(Icons.copy_rounded, size: 16, color: colors.primary),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.tripDetailCopyCode,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: colors.primary),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -545,19 +431,157 @@ class _JourneyRoad extends StatelessWidget {
   }
 }
 
-class _StopCard extends StatelessWidget {
-  const _StopCard({
-    required this.stop,
-    required this.dayNumber,
-    required this.province,
-    required this.done,
-    required this.onTap,
+class _DayList extends StatelessWidget {
+  const _DayList({
+    required this.days,
+    required this.trip,
+    required this.allStops,
+    required this.shapes,
+    required this.tripId,
+    required this.today,
   });
 
-  final ItineraryStop stop;
+  final List<PlanDay> days;
+  final Trip? trip;
+  final List<ItineraryStop> allStops;
+  final ProvinceShapes? shapes;
+  final String tripId;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      itemCount: days.length,
+      itemBuilder: (context, i) {
+        final day = days[i];
+        return _DaySection(
+          day: day,
+          dayNumber: TripPlanning.dayNumber(trip, allStops, day.date),
+          shapes: shapes,
+          past: day.date.isBefore(DateUtils.dateOnly(today)),
+          isToday: DateUtils.isSameDay(day.date, today),
+          onAdd: () => context.push(AppRoutes.stopNew(tripId, day: day.date)),
+          onOpen: (stop) => context.push(AppRoutes.stopEdit(tripId, stop.id)),
+        );
+      },
+    );
+  }
+}
+
+class _DaySection extends StatelessWidget {
+  const _DaySection({
+    required this.day,
+    required this.dayNumber,
+    required this.shapes,
+    required this.past,
+    required this.isToday,
+    required this.onAdd,
+    required this.onOpen,
+  });
+
+  final PlanDay day;
   final int dayNumber;
+  final ProvinceShapes? shapes;
+  final bool past;
+  final bool isToday;
+  final VoidCallback onAdd;
+  final ValueChanged<ItineraryStop> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = DateFormat('EEE d MMM', locale).format(day.date);
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isToday ? colors.sun : (past ? colors.border : colors.textPrimary),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.tripDetailDayNumber(dayNumber),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: isToday || past ? AppColors.light.textPrimary : colors.scaffold,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  date,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                ),
+              ),
+              if (past) ...[
+                Semantics(
+                  container: true,
+                  label: l10n.journeyDone,
+                  child: Icon(Icons.check_circle_rounded, size: 18, color: colors.primary),
+                ),
+                const SizedBox(width: 4),
+              ],
+              TextButton.icon(
+                onPressed: onAdd,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(l10n.tripDetailAddShort, semanticsLabel: l10n.tripDetailAddToDay(dayNumber)),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (day.stops.isEmpty)
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onAdd,
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colors.border, width: 1.5),
+                  ),
+                  child: Text(l10n.tripDetailEmptyDay, style: TextStyle(fontSize: 13, color: colors.textMuted)),
+                ),
+              ),
+            )
+          else
+            for (final stop in day.stops)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _StopRow(
+                  stop: stop,
+                  province: shapes?.provinceAt(stop.latitude, stop.longitude),
+                  past: past,
+                  onTap: () => onOpen(stop),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StopRow extends StatelessWidget {
+  const _StopRow({required this.stop, required this.province, required this.past, required this.onTap});
+
+  final ItineraryStop stop;
   final ThaiProvince? province;
-  final bool done;
+  final bool past;
   final VoidCallback onTap;
 
   @override
@@ -565,93 +589,68 @@ class _StopCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppColors.of(context);
     final place = province == null ? null : PlaceInfo(province!);
-    final isThai = Localizations.localeOf(context).languageCode == 'th';
     final time = stop.startTime;
-    final detail = [
-      if (time != null) time.format(context),
-      if (stop.note != null)
-        stop.note!
-      else if (province != null)
-        isThai ? province!.nameEn : province!.nameTh
-      else if (stop.address != null)
-        stop.address!,
-    ].join(' · ');
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: done ? colors.primary : colors.card, width: 3),
-        boxShadow: [
-          BoxShadow(color: colors.textPrimary.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Material(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(17),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final where = province == null
+        ? stop.address
+        : (province!.localName(context) == stop.title
+              ? province!.region.label(l10n)
+              : '${province!.localName(context)} · ${province!.region.label(l10n)}');
+    final detail = [?where, ?stop.note].join(' · ');
+    return Material(
+      color: colors.card,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
             children: [
-              SizedBox(
-                height: 50,
-                child: Stack(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Opacity(
+                    opacity: past ? 0.55 : 1,
+                    child: LandmarkArt(
+                      kind: place?.art ?? LandmarkKind.roof,
+                      color: place?.artColor(colors) ?? colors.primary,
+                      tint: place?.tint(colors) ?? colors.primaryTint,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Positioned.fill(
-                      child: LandmarkArt(
-                        kind: place?.art ?? LandmarkKind.roof,
-                        color: place?.artColor(colors) ?? colors.primary,
-                        tint: place?.tint(colors) ?? colors.primaryTint,
-                      ),
+                    Text(
+                      stop.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: colors.textPrimary),
                     ),
-                    Positioned(
-                      left: 8,
-                      top: 7,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: colors.textPrimary, borderRadius: BorderRadius.circular(10)),
-                        child: Text(
-                          l10n.journeyDayBadge(dayNumber, TripPlanning.shortDate(stop.dayDate)),
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: colors.scaffold),
-                        ),
-                      ),
-                    ),
-                    if (done)
-                      Positioned(
-                        right: 6,
-                        top: 6,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
-                          child: Semantics(
-                            container: true,
-                            label: l10n.journeyDone,
-                            child: Icon(Icons.check_rounded, size: 16, color: colors.textOnPrimary),
-                          ),
-                        ),
+                    if (detail.isNotEmpty)
+                      Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, color: colors.textMuted),
                       ),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 7, 10, 0),
-                child: Text(
-                  stop.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: colors.textPrimary),
+              if (time != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  time.format(context),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: colors.primary),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 1, 10, 0),
-                child: Text(
-                  detail,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textMuted, height: 1.25),
-                ),
-              ),
+              ],
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, color: colors.inactive),
             ],
           ),
         ),

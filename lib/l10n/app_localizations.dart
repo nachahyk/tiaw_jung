@@ -62,7 +62,8 @@ import 'app_localizations_th.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,27 +71,29 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('th')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('th'),
+  ];
 
   /// No description provided for @commonCancel.
   ///
@@ -248,11 +251,47 @@ abstract class AppLocalizations {
   /// **'Add Stop'**
   String get tripDetailAddStopButton;
 
-  /// No description provided for @tripDetailJoinCode.
+  /// No description provided for @tripDetailInviteHint.
   ///
   /// In en, this message translates to:
-  /// **'Join code: {code}'**
-  String tripDetailJoinCode(String code);
+  /// **'Invite friends with code'**
+  String get tripDetailInviteHint;
+
+  /// No description provided for @tripDetailCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get tripDetailCopyCode;
+
+  /// No description provided for @tripDetailCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied {code} — send it to friends so they can join'**
+  String tripDetailCodeCopied(String code);
+
+  /// No description provided for @tripDetailDayNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {number}'**
+  String tripDetailDayNumber(int number);
+
+  /// No description provided for @tripDetailAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get tripDetailAddShort;
+
+  /// No description provided for @tripDetailAddToDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a stop to Day {number}'**
+  String tripDetailAddToDay(int number);
+
+  /// No description provided for @homePickTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan in which trip?'**
+  String get homePickTripTitle;
 
   /// No description provided for @tripMembersTitle.
   ///
@@ -313,6 +352,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time (optional)'**
   String get stopFormTimeLabel;
+
+  /// No description provided for @stopFormAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get stopFormAddTime;
 
   /// No description provided for @stopFormAddressLabel.
   ///
@@ -613,6 +658,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a province on the map or in the list'**
   String get provincePlannerTapHint;
+
+  /// Under a province picked on the map: its best-known place.
+  ///
+  /// In en, this message translates to:
+  /// **'Must-see: {place}'**
+  String provincePlannerPopularSpot(String place);
 
   /// No description provided for @provincePlannerAddButton.
   ///
@@ -956,30 +1007,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 traveller} other{{count} travellers}}'**
   String tripDetailTravellers(int count);
 
-  /// No description provided for @journeyOtherStops.
-  ///
-  /// In en, this message translates to:
-  /// **'Other stops'**
-  String get journeyOtherStops;
-
-  /// No description provided for @journeyLegSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{stops, plural, =1{1 stop} other{{stops} stops}} · {days, plural, =1{1 day} other{{days} days}}'**
-  String journeyLegSummary(int stops, int days);
-
-  /// No description provided for @journeyAddRegion.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a region'**
-  String get journeyAddRegion;
-
-  /// No description provided for @journeyDayBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Day {day} · {date}'**
-  String journeyDayBadge(int day, String date);
-
   /// No description provided for @journeyDone.
   ///
   /// In en, this message translates to:
@@ -999,7 +1026,8 @@ abstract class AppLocalizations {
   String get journeyEmptyBody;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1008,7 +1036,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'th'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'th'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

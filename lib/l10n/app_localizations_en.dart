@@ -30,7 +30,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripsEmptyTitle => 'No trips yet';
 
   @override
-  String get tripsEmptyBody => 'Create a trip or join one with a code from a friend.';
+  String get tripsEmptyBody =>
+      'Create a trip or join one with a code from a friend.';
 
   @override
   String get tripsCreateButton => 'Create Trip';
@@ -89,9 +90,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripDetailAddStopButton => 'Add Stop';
 
   @override
-  String tripDetailJoinCode(String code) {
-    return 'Join code: $code';
+  String get tripDetailInviteHint => 'Invite friends with code';
+
+  @override
+  String get tripDetailCopyCode => 'Copy';
+
+  @override
+  String tripDetailCodeCopied(String code) {
+    return 'Copied $code — send it to friends so they can join';
   }
+
+  @override
+  String tripDetailDayNumber(int number) {
+    return 'Day $number';
+  }
+
+  @override
+  String get tripDetailAddShort => 'Add';
+
+  @override
+  String tripDetailAddToDay(int number) {
+    return 'Add a stop to Day $number';
+  }
+
+  @override
+  String get homePickTripTitle => 'Plan in which trip?';
 
   @override
   String get tripMembersTitle => 'Members';
@@ -103,7 +126,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripLeaveConfirmTitle => 'Leave this trip?';
 
   @override
-  String get tripLeaveConfirmBody => 'You\'ll need the join code to come back in.';
+  String get tripLeaveConfirmBody =>
+      'You\'ll need the join code to come back in.';
 
   @override
   String get stopFormAddTitle => 'Add Stop';
@@ -122,6 +146,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stopFormTimeLabel => 'Time (optional)';
+
+  @override
+  String get stopFormAddTime => 'Add time';
 
   @override
   String get stopFormAddressLabel => 'Location';
@@ -241,7 +268,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePasswordsDoNotMatch => 'Passwords don\'t match';
 
   @override
-  String get profilePasswordMustDiffer => 'Choose a password different from your current one';
+  String get profilePasswordMustDiffer =>
+      'Choose a password different from your current one';
 
   @override
   String get profileWrongCurrentPassword => 'Current password is incorrect';
@@ -275,7 +303,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get provincePlannerTapHint => 'Tap a province on the map or in the list';
+  String get provincePlannerTapHint =>
+      'Tap a province on the map or in the list';
+
+  @override
+  String provincePlannerPopularSpot(String place) {
+    return 'Must-see: $place';
+  }
 
   @override
   String get provincePlannerAddButton => 'Add';
@@ -327,7 +361,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createTripWhoGoing => 'Who\'s going';
 
   @override
-  String get createTripWhoGoingBody => 'After creating, share the trip\'s join code with friends';
+  String get createTripWhoGoingBody =>
+      'After creating, share the trip\'s join code with friends';
 
   @override
   String get homeGreeting => 'สวัสดี, traveller';
@@ -381,7 +416,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoTripsMatch => 'No trips match your search';
 
   @override
-  String get homeCreateTripFirst => 'Create a trip first, then plan it on the map';
+  String get homeCreateTripFirst =>
+      'Create a trip first, then plan it on the map';
 
   @override
   String provincePlannerStepOf(int step, int total) {
@@ -431,13 +467,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String placeDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
     return '$_temp0';
   }
 
   @override
   String placeDaysUnit(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'days', one: 'day');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
     return '$_temp0';
   }
 
@@ -486,26 +532,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tripDetailTravellers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count travellers', one: '1 traveller');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count travellers',
+      one: '1 traveller',
+    );
     return '$_temp0';
-  }
-
-  @override
-  String get journeyOtherStops => 'Other stops';
-
-  @override
-  String journeyLegSummary(int stops, int days) {
-    String _temp0 = intl.Intl.pluralLogic(stops, locale: localeName, other: '$stops stops', one: '1 stop');
-    String _temp1 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days days', one: '1 day');
-    return '$_temp0 · $_temp1';
-  }
-
-  @override
-  String get journeyAddRegion => 'Add a region';
-
-  @override
-  String journeyDayBadge(int day, String date) {
-    return 'Day $day · $date';
   }
 
   @override

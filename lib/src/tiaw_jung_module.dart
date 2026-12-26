@@ -122,7 +122,10 @@ class TiawJungModule implements AppModule {
         GoRoute(
           path: AppRoutes.stopNewPath,
           redirect: _requireSignedIn,
-          builder: (context, state) => StopFormPage(tripId: state.pathParameters['id']!),
+          builder: (context, state) => StopFormPage(
+            tripId: state.pathParameters['id']!,
+            initialDay: _parseDay(state.uri.queryParameters['day']),
+          ),
         ),
         GoRoute(
           path: AppRoutes.provincePlannerPath,
@@ -146,6 +149,13 @@ class TiawJungModule implements AppModule {
       ],
     ),
   ];
+
+  /// `2027-1-10` → that date; anything else → null.
+  static DateTime? _parseDay(String? value) {
+    final parts = value?.split('-').map(int.tryParse).toList();
+    if (parts == null || parts.length != 3 || parts.contains(null)) return null;
+    return DateTime(parts[0]!, parts[1]!, parts[2]!);
+  }
 
   static Widget _placePage(GoRouterState state, {String? tripId}) {
     final province = PlaceInfo.byName(state.pathParameters['province'] ?? '');

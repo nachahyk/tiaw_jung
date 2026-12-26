@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tiaw_jung/src/features/explore/data/province_shapes.dart';
+import 'package:tiaw_jung/src/features/explore/domain/popular_places.dart';
 import 'package:tiaw_jung/src/features/explore/domain/province_guide.dart';
 import 'package:tiaw_jung/src/features/explore/domain/thai_provinces.dart';
 import 'package:tiaw_jung/src/features/explore/presentation/pages/province_planner_page.dart';
@@ -29,6 +33,45 @@ void main() {
       expect(PlaceInfo.byName(name), isNotNull, reason: name);
     }
     expect(PlaceInfo.picked, isNotEmpty);
+  });
+
+  test('every province has a popular place, and every pin has its drawing', () {
+    expect(popularPlaces.keys.toSet(), thaiProvinces.map((p) => p.nameEn).toSet());
+    for (final kind in SpotKind.values) {
+      expect(File('assets/places/${kind.name}.svg').existsSync(), isTrue, reason: kind.name);
+    }
+  });
+
+  test('each popular place sits in its own province (islands just offshore)', () {
+    const offshore = {SpotKind.island, SpotKind.karst, SpotKind.cave};
+    for (final place in popularPlaces.values) {
+      final at = testShapes.provinceAt(place.latitude, place.longitude);
+      if (at?.nameEn == place.province) continue;
+      expect(at, isNull, reason: '${place.name.en} is in ${at?.nameEn}, not ${place.province}');
+      expect(offshore, contains(place.kind), reason: '${place.name.en} is at sea');
+      final point = ProvinceShapes.project(place.longitude, place.latitude);
+      final nearest = testShapes.byName[place.province]!.rings
+          .expand((ring) => ring)
+          .map((v) => (v - point).distance)
+          .reduce((a, b) => a < b ? a : b);
+      expect(nearest, lessThan(0.15), reason: '${place.name.en} is too far out');
+    }
+  });
+
+  testWidgets('tapping a popular-place pin picks its province', (tester) async {
+    await pumpTripPage(
+      tester,
+      ProvincePlannerPage(tripId: 't1', initialRegion: ThaiRegion.south, shapesLoader: (_) async => testShapes),
+    );
+    await tester.tap(find.text('Map'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Railay Beach'), findsOneWidget);
+    expect(find.bySemanticsLabel('Doi Suthep'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Railay Beach'));
+    await tester.pumpAndSettle();
+    expect(find.text('Must-see: Railay Beach'), findsOneWidget);
+    expect(find.text('Railay Beach'), findsOneWidget); // the name tag over the pin
   });
 
   testWidgets('pick a region on the map, then add and remove a province', (tester) async {
@@ -81,7 +124,8 @@ void main() {
   });
 }
 
-/// Where [province]'s label point lands on screen in the whole-country view.
+/// Where [province]'s label point lands on screen in the whole-country view:
+/// laid out flat, then through the map's 3D tilt.
 Offset _screenPoint(WidgetTester tester, String province) {
   final box = tester.getRect(find.byType(ThailandMap));
   Rect? bounds;
@@ -92,5 +136,7 @@ Offset _screenPoint(WidgetTester tester, String province) {
   final scale = (box.width / view.width) < (box.height / view.height)
       ? box.width / view.width
       : box.height / view.height;
-  return (testShapes.byName[province]!.center - view.center) * scale + box.center;
+  final flat = (testShapes.byName[province]!.center - view.center) * scale + box.size.center(Offset.zero);
+  final tilt = tester.widget<Transform>(find.byKey(ThailandMap.tiltKey)).transform;
+  return box.topLeft + MatrixUtils.transformPoint(tilt, flat);
 }

@@ -58,11 +58,17 @@ class _TripsListPageState extends State<TripsListPage> {
 
   DateTime get _today => widget.today ?? DateTime.now();
 
-  /// Region circles and the map button plan into the next trip; with no
-  /// trip yet they point the user at creating one.
-  void _planIn(ThaiRegion? region) {
+  /// Region circles and the map buttons plan into a trip: the only one
+  /// straight away, else the one picked from a sheet (the next trip first).
+  /// With no trip yet they point the user at creating one.
+  Future<void> _planIn(ThaiRegion? region) async {
     final trips = context.read<TripsCubit>().state.trips;
-    final trip = TripsListPage.nextTrip(trips, _today) ?? (trips.isEmpty ? null : trips.first);
+    final next = TripsListPage.nextTrip(trips, _today);
+    final trip = trips.length <= 1
+        ? (trips.isEmpty ? null : trips.first)
+        : await _pickTrip([?next, ...trips.where((t) => t != next)]);
+    if (!mounted) return;
+    if (trip == null && trips.isNotEmpty) return; // sheet dismissed
     if (trip == null) {
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context)
@@ -76,6 +82,38 @@ class _TripsListPageState extends State<TripsListPage> {
       return;
     }
     context.push(AppRoutes.provincePlanner(trip.id, region: region?.name));
+  }
+
+  Future<Trip?> _pickTrip(List<Trip> trips) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = AppColors.of(context);
+    return showModalBottomSheet<Trip>(
+      context: context,
+      backgroundColor: colors.surface,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.homePickTripTitle, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+              const SizedBox(height: 12),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final trip in trips) _TripCard(trip: trip, onTap: () => Navigator.of(sheetContext).pop(trip)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -126,23 +164,6 @@ class _TripsListPageState extends State<TripsListPage> {
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(999),
                                 borderSide: BorderSide(color: colors.card),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Tooltip(
-                          message: l10n.homeOpenMap,
-                          child: Material(
-                            color: colors.primary,
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () => _planIn(null),
-                              child: SizedBox(
-                                width: 52,
-                                height: 52,
-                                child: Icon(Icons.map_outlined, color: colors.textOnPrimary),
                               ),
                             ),
                           ),
@@ -282,11 +303,6 @@ class _Hero extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                  _CircleIcon(
-                    icon: Icons.person_outline_rounded,
-                    tooltip: l10n.profileTitle,
-                    onTap: () => context.push(AppRoutes.profile),
                   ),
                 ],
               ),
@@ -550,9 +566,12 @@ class _TripsSection extends StatelessWidget {
 }
 
 class _TripCard extends StatelessWidget {
-  const _TripCard({required this.trip});
+  const _TripCard({required this.trip, this.onTap});
 
   final Trip trip;
+
+  /// Defaults to opening the trip.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -573,7 +592,7 @@ class _TripCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push(AppRoutes.tripDetail(trip.id)),
+          onTap: onTap ?? () => context.push(AppRoutes.tripDetail(trip.id)),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Row(

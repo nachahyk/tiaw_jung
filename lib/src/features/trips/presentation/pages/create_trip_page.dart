@@ -116,7 +116,7 @@ class _CreateTripPageState extends State<CreateTripPage> {
                         controller: _nameController,
                         textCapitalization: TextCapitalization.sentences,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                        decoration: _bare(l10n.createTripNameHint),
+                        decoration: _bare(l10n.createTripNameHint, colors),
                         validator: (value) =>
                             (value == null || value.trim().isEmpty) ? l10n.createTripNameRequired : null,
                       ),
@@ -128,7 +128,7 @@ class _CreateTripPageState extends State<CreateTripPage> {
                         controller: _destinationController,
                         textCapitalization: TextCapitalization.words,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                        decoration: _bare(l10n.createTripDestinationHint),
+                        decoration: _bare(l10n.createTripDestinationHint, colors),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -211,8 +211,11 @@ class _CreateTripPageState extends State<CreateTripPage> {
     );
   }
 
-  InputDecoration _bare(String hint) => InputDecoration(
+  /// A field with no box of its own (the [_Field] around it is the box).
+  /// The example text is faint and lighter, so it never reads as typed in.
+  InputDecoration _bare(String hint, AppColors colors) => InputDecoration(
     hintText: hint,
+    hintStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: colors.textFaint),
     isDense: true,
     filled: false,
     contentPadding: const EdgeInsets.only(top: 4, bottom: 2),

@@ -114,7 +114,19 @@ class _TjLocationPickerPageState extends State<TjLocationPickerPage> {
 
     setState(() => _isSearching = true);
     try {
-      final results = await _geocoder.search(query);
+      // Coordinates or a Google Maps link copied from "Open in Google Maps"
+      // put the pin straight there; anything else is an address search.
+      final link = await readMapLink(query);
+      if (!mounted) return;
+      if (link != null && link.hasPoint) {
+        _selectPoint(ll.LatLng(link.latitude!, link.longitude!));
+        return;
+      }
+      if (link == null && isShortMapLink(query)) {
+        _notify(AppLocalizations.of(context)!.locationLinkUnreadable);
+        return;
+      }
+      final results = await _geocoder.search(link?.placeName ?? query);
       if (!mounted) return;
       if (results.isEmpty) {
         final l10n = AppLocalizations.of(context)!;
@@ -161,14 +173,16 @@ class _TjLocationPickerPageState extends State<TjLocationPickerPage> {
                 userAgentPackageName: 'com.jungstudio.tiawjung',
               ),
               if (_selected != null)
-                MarkerLayer(markers: [
-                  Marker(
-                    point: _selected!,
-                    width: 40,
-                    height: 40,
-                    child: Icon(Icons.location_pin, size: 40, color: colors.primary),
-                  ),
-                ]),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: _selected!,
+                      width: 40,
+                      height: 40,
+                      child: Icon(Icons.location_pin, size: 40, color: colors.primary),
+                    ),
+                  ],
+                ),
             ],
           ),
           Positioned(
@@ -192,11 +206,7 @@ class _TjLocationPickerPageState extends State<TjLocationPickerPage> {
                           padding: EdgeInsets.all(12),
                           child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                         )
-                      : IconButton(
-                          icon: const Icon(Icons.arrow_forward),
-                          color: colors.primary,
-                          onPressed: _search,
-                        ),
+                      : IconButton(icon: const Icon(Icons.arrow_forward), color: colors.primary, onPressed: _search),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                   filled: true,
                   fillColor: colors.card,
@@ -229,15 +239,23 @@ class _TjLocationPickerPageState extends State<TjLocationPickerPage> {
             children: [
               Expanded(
                 child: Text(
-                  _isResolvingAddress
-                      ? l10n.locationResolvingAddress
-                      : (_address ?? l10n.locationPickerTapToPlace),
+                  _isResolvingAddress ? l10n.locationResolvingAddress : (_address ?? l10n.locationPickerTapToPlace),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 13, color: colors.textPrimary),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 4),
+              // Double-check the pin on Google Maps (the app, or the website).
+              IconButton(
+                tooltip: l10n.locationOpenInGoogleMaps,
+                icon: const Icon(Icons.map_outlined),
+                color: colors.primary,
+                onPressed: _selected == null
+                    ? null
+                    : () => openLocationInMap(_selected!.latitude, _selected!.longitude),
+              ),
+              const SizedBox(width: 4),
               FilledButton(
                 onPressed: (_selected == null || _isResolvingAddress) ? null : _confirm,
                 child: Text(l10n.locationConfirmButton),

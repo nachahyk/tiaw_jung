@@ -9,6 +9,9 @@ class AppLocalizationsTh extends AppLocalizations {
   AppLocalizationsTh([String locale = 'th']) : super(locale);
 
   @override
+  String get locationOpenInGoogleMaps => 'เปิดใน Google Maps';
+
+  @override
   String get commonCancel => 'ยกเลิก';
 
   @override
@@ -168,7 +171,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get locationPickerTitle => 'เลือกตำแหน่ง';
 
   @override
-  String get locationSearchHint => 'ค้นหาสถานที่';
+  String get locationSearchHint => 'ค้นหา หรือวางลิงก์ Google Maps';
 
   @override
   String get locationPickerTapToPlace => 'แตะบนแผนที่เพื่อปักหมุด';
@@ -184,6 +187,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get locationSearchNoResults => 'ไม่พบผลลัพธ์';
+
+  @override
+  String get locationLinkUnreadable =>
+      'อ่านลิงก์ย่อนี้ไม่ได้ ใน Google Maps ให้คัดลอกพิกัดของหมุด (เช่น 13.7563, 100.5018) แล้ววางแทน';
 
   @override
   String get profileTitle => 'โปรไฟล์';

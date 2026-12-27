@@ -9,6 +9,9 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get locationOpenInGoogleMaps => 'Open in Google Maps';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -169,7 +172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPickerTitle => 'Pick Location';
 
   @override
-  String get locationSearchHint => 'Search for a place';
+  String get locationSearchHint => 'Search, or paste a Google Maps link';
 
   @override
   String get locationPickerTapToPlace => 'Tap the map to place a pin';
@@ -185,6 +188,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationSearchNoResults => 'No results found';
+
+  @override
+  String get locationLinkUnreadable =>
+      'Couldn\'t read this short link here. In Google Maps, copy the pin\'s coordinates (like 13.7563, 100.5018) and paste them instead.';
 
   @override
   String get profileTitle => 'Profile';

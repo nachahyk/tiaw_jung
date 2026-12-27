@@ -95,6 +95,12 @@ abstract class AppLocalizations {
     Locale('th'),
   ];
 
+  /// No description provided for @locationOpenInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get locationOpenInGoogleMaps;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -398,7 +404,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search for a place'**
+  /// **'Search, or paste a Google Maps link'**
   String get locationSearchHint;
 
   /// No description provided for @locationPickerTapToPlace.
@@ -430,6 +436,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No results found'**
   String get locationSearchNoResults;
+
+  /// No description provided for @locationLinkUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this short link here. In Google Maps, copy the pin\'s coordinates (like 13.7563, 100.5018) and paste them instead.'**
+  String get locationLinkUnreadable;
 
   /// No description provided for @profileTitle.
   ///

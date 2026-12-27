@@ -92,6 +92,36 @@ void main() {
     expect(find.text('Nothing planned yet'), findsOneWidget, reason: 'day 5 has no stops');
   });
 
+  testWidgets('pulling down reloads the trip\'s stops', (tester) async {
+    final itinerary = FakeItinerary(stops);
+    await pumpTripPage(
+      tester,
+      TripDetailPage(tripId: 't1', shapesLoader: (_) async => testShapes, today: DateTime(2027, 1, 11)),
+      itinerary: itinerary,
+      trip: _trip(start: jan10, end: DateTime(2027, 1, 14)),
+    );
+    expect(find.text('Phuket'), findsNothing);
+    // A friend adds a stop on day 1 from their phone.
+    itinerary.stops.add(stopAt('d', jan10, 'Phuket', 7.88, 98.39));
+    await tester.fling(find.text('Day 1'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Phuket'), findsOneWidget);
+  });
+
+  testWidgets('an empty journey can be pulled to refresh too', (tester) async {
+    final itinerary = FakeItinerary();
+    await pumpTripPage(
+      tester,
+      TripDetailPage(tripId: 't1', shapesLoader: (_) async => testShapes),
+      itinerary: itinerary,
+    );
+    expect(find.text('Your journey starts here'), findsOneWidget);
+    itinerary.stops.add(stopAt('a', jan10, 'Nan', 18.78, 100.78));
+    await tester.fling(find.text('Your journey starts here'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Nan'), findsOneWidget);
+  });
+
   testWidgets('an empty journey invites planning on the map', (tester) async {
     await pumpTripPage(tester, TripDetailPage(tripId: 't1', shapesLoader: (_) async => testShapes));
     expect(find.text('Your journey starts here'), findsOneWidget);

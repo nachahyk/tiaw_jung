@@ -106,21 +106,31 @@ class _TripDetailPageState extends State<TripDetailPage> {
             ),
             if (trip != null) _InviteRow(code: trip.joinCode),
             Expanded(
-              child: itineraryState.status == ItineraryStatus.loading && itineraryState.stops.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : itineraryState.stops.isEmpty
-                  ? _EmptyJourney(tripId: widget.tripId)
-                  : FutureBuilder<ProvinceShapes>(
-                      future: _shapes,
-                      builder: (context, snapshot) => _DayList(
-                        days: PlanDay.of(trip, itineraryState.stops),
-                        trip: trip,
-                        allStops: itineraryState.stops,
-                        shapes: snapshot.data,
-                        tripId: widget.tripId,
-                        today: widget.today ?? DateTime.now(),
+              // Pull to refresh: the trip (members, dates) and its stops.
+              child: RefreshIndicator(
+                onRefresh: () => Future.wait([
+                  context.read<TripDetailCubit>().loadTrip(widget.tripId),
+                  context.read<ItineraryCubit>().loadStops(widget.tripId),
+                ]),
+                child: itineraryState.status == ItineraryStatus.loading && itineraryState.stops.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: const [SizedBox(height: 200, child: Center(child: CircularProgressIndicator()))],
+                      )
+                    : itineraryState.stops.isEmpty
+                    ? _EmptyJourney(tripId: widget.tripId)
+                    : FutureBuilder<ProvinceShapes>(
+                        future: _shapes,
+                        builder: (context, snapshot) => _DayList(
+                          days: PlanDay.of(trip, itineraryState.stops),
+                          trip: trip,
+                          allStops: itineraryState.stops,
+                          shapes: snapshot.data,
+                          tripId: widget.tripId,
+                          today: widget.today ?? DateTime.now(),
+                        ),
                       ),
-                    ),
+              ),
             ),
           ],
         ),
@@ -451,6 +461,7 @@ class _DayList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: days.length,
       itemBuilder: (context, i) {
@@ -669,6 +680,7 @@ class _EmptyJourney extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = AppColors.of(context);
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       children: [
         ClipRRect(
